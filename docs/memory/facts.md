@@ -26,8 +26,10 @@ Checked on Blackboard on 2026-12-01 unless it says otherwise.
   start, because other library versions can break the simulator.
 - Figure 5 shows the cap at 1000 frames per bin. Our default matches.
 - Figure 7 shows a 1164-neuron layer between Flatten and the 100-neuron layer.
-  Our model goes straight from Flatten (1152) to 100. **We need to decide this
-  as a team.**
+  Our model goes straight from Flatten (1152) to 100. The same figure shows the
+  last conv layer as 64@1x18, which is 1152 values, so the 1164 seems to come
+  from the original Nvidia paper figure. **We need to decide this as a team:**
+  keep our model and explain it, or add a Dense(1164) layer.
 - Simulator settings in Figure 1: 640 x 480, Fastest, Windowed. Use the left
   track.
 
@@ -52,7 +54,8 @@ Instructor: Ellie Azizi.
   Windows: Python 3.8.12, TensorFlow 2.3.0, numpy 1.21.2, python-socketio
   4.2.1, python-engineio 3.8.2.post1, eventlet 0.25.1, flask 1.1.2, imgaug 0.4.0.
 - Simulator: https://github.com/udacity/self-driving-car-sim (Term 1).
-- `Final_Project_Evaluation_Rubric.pdf`: 8 criteria. It doesn't give weights.
+- `Final_Project_Evaluation_Rubric.pdf`, saved as
+  `course/Final_Project_Evaluation_Rubric.pdf`: 8 criteria. It doesn't give weights.
 
 ## Rubric
 
