@@ -60,7 +60,7 @@ def test_preprocess_shape_and_range():
 
 def test_preprocess_matches_instructor_script():
     """Our preprocess must give the same image as preProcessing() in the
-    instructor's TestSimulation.py, or the model drives on different input."""
+    given TestSimulation.py, or the model drives on different input."""
     import cv2
 
     def instructor_preprocessing(img):  # copied from the provided TestSimulation.py

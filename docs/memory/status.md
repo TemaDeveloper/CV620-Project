@@ -10,7 +10,7 @@ the PR that finishes it (`Closes #N`).
 - [x] Pipeline: data loading, balancing, augmentation, preprocessing,
       batches, Nvidia model, training script with plots (Artemii)
 - [x] `TestSimulation.py`, fake data for tests, 7 tests, README (Artemii)
-- [x] Tested the course setup on Windows: tests, training and both simulator
+- [x] Tested the main setup on Windows: tests, training and both simulator
       scripts work on Python 3.8 and TensorFlow 2.3 (Leo, PR #1)
 - [x] Shared memory: `AGENTS.md` and `docs/memory/` (Leo)
 - [x] Merged PR #1 and PR #2 (Leo)

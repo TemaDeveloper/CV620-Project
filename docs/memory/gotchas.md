@@ -14,7 +14,7 @@ The simulator only talks to old Socket.IO versions. Newer `python-socketio` or
 `ValueError: ('Unrecognized keyword arguments:', dict_keys(['batch_shape', 'optional']))`
 **Fix:** train the final model with `requirements.txt`.
 
-## Instructor's TestSimulation.py crashes on NumPy 2
+## The given TestSimulation.py crashes on NumPy 2
 
 `TypeError: only 0-dimensional arrays can be converted to Python scalars`
 on the line `float(model.predict(image))`.
