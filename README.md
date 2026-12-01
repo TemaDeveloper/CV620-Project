@@ -29,6 +29,9 @@ what the camera saw and how we steered, and train the network to copy us.
 │   └── make_synthetic_data.py  # fake recording for testing the code without the simulator
 ├── tests/
 │   └── test_pipeline.py      # quick checks of every pipeline step
+├── AGENTS.md                 # team memory: start here
+├── docs/memory/              # shared facts, decisions, to-do list, gotchas
+├── course/                   # instructor's TestSimulation.py and package_list.txt, unchanged
 ├── data/                     # recorded simulator data (git-ignored, not committed)
 └── outputs/                  # figures, history.csv and best_model.h5 from training
 ```
