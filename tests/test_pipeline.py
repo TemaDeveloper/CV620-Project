@@ -58,6 +58,23 @@ def test_preprocess_shape_and_range():
     assert 0.0 <= out.min() and out.max() <= 1.0
 
 
+def test_preprocess_matches_instructor_script():
+    """Our preprocess must give the same image as preProcessing() in the
+    instructor's TestSimulation.py, or the model drives on different input."""
+    import cv2
+
+    def instructor_preprocessing(img):  # copied from the provided TestSimulation.py
+        img = img[60:135, :, :]
+        img = cv2.cvtColor(img, cv2.COLOR_RGB2YUV)
+        img = cv2.GaussianBlur(img, (3, 3), 0)
+        img = cv2.resize(img, (200, 66))
+        img = img / 255
+        return img
+
+    frame = np.random.default_rng(2).integers(0, 256, (160, 320, 3), dtype=np.uint8)
+    np.testing.assert_allclose(preprocess(frame), instructor_preprocessing(frame), atol=1e-6)
+
+
 def test_flip_reverses_steering():
     frame = np.arange(160 * 320 * 3, dtype=np.uint8).reshape(160, 320, 3)
     flipped, angle = flip(frame, 0.25)
