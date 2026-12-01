@@ -11,7 +11,7 @@ as your work.
 | [`docs/memory/status.md`](docs/memory/status.md) | Who's doing what, what's left | Tick boxes, add your name |
 | [`docs/memory/gotchas.md`](docs/memory/gotchas.md) | Errors we hit and the fix | Add one when something takes you over 15 minutes |
 
-`course/` has the instructor's files from Blackboard. Don't edit them.
+`course/` has the files we were given on Blackboard. Don't edit them.
 
 ## Rules for AI tools in this repo
 
@@ -20,6 +20,6 @@ as your work.
 3. When you finish a task, update `status.md`, and add to `decisions.md` or
    `gotchas.md` if you decided or learned something.
 4. Never upgrade `python-socketio` or `python-engineio`.
-5. Train the final model only with `requirements.txt` (the course setup).
+5. Train the final model only with `requirements.txt` (the main setup).
 6. Each of us commits our own work under our own name. The rubric grades
    each person's commits.

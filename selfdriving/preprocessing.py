@@ -37,6 +37,6 @@ def preprocess(image: np.ndarray) -> np.ndarray:
     image = crop_road(image)
     image = cv2.cvtColor(image, cv2.COLOR_RGB2YUV)
     image = cv2.GaussianBlur(image, config.GAUSSIAN_KERNEL, 0)
-    # Default (bilinear) interpolation, the same as the instructor's TestSimulation.py.
+    # Default (bilinear) interpolation, the same as the given TestSimulation.py.
     image = cv2.resize(image, (config.IMAGE_WIDTH, config.IMAGE_HEIGHT))
     return image.astype(np.float32) / 255.0

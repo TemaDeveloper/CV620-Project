@@ -11,14 +11,14 @@ Team: Artemii Fridriksen, Leo Atienza, Cynthia Salazar Benavides
 - `selfdriving/` has the actual pipeline, one file per step (data, augmentation, preprocessing, batching, model, plots). All the settings are in `config.py`
 - `tests/` has a quick test for each step
 - `scripts/make_synthetic_data.py` makes fake data so you can test the code without the simulator
-- `course/` has the instructor's files, unchanged
+- `course/` has the files we were given for the project, unchanged
 - `docs/memory/` and `AGENTS.md` are our team notes
 - `data/` is where recordings go (not committed, too big)
 - `outputs/` is where the plots, `history.csv` and `best_model.h5` end up
 
 ## Setup
 
-Use the course setup (Python 3.8, TensorFlow 2.3) for training and for the simulator. A model saved with a newer TensorFlow won't load in 2.3.
+Use the main setup (`requirements.txt`, Python 3.8, TensorFlow 2.3) for training and for the simulator. A model saved with a newer TensorFlow won't load in 2.3.
 
 On Windows:
 
@@ -62,7 +62,7 @@ When it's done you get `model.h5`, which is what `TestSimulation.py` uses, and `
 
 ## Testing in the simulator
 
-Activate the course setup and start the model:
+Activate the main setup and start the model:
 
 ```bash
 python TestSimulation.py
@@ -98,10 +98,10 @@ Most frames have a steering angle of 0, so the model leaned toward driving strai
 
 Track 1 is mostly left turns, so we drove it both ways and added random flips.
 
-Newer Socket.IO versions connect but the car doesn't move. We pinned `python-socketio==4.2.1` and `python-engineio==3.8.2.post1`, same as the course.
+Newer Socket.IO versions connect but the car doesn't move. We pinned `python-socketio==4.2.1` and `python-engineio==3.8.2.post1`, the same versions as the given `package_list.txt`.
 
-A model saved in TensorFlow 2.22 won't load in 2.3, and the instructor's `TestSimulation.py` crashes on NumPy 2. So the final model gets trained in the course setup.
+A model saved in TensorFlow 2.22 won't load in 2.3, and the given `TestSimulation.py` crashes on NumPy 2. So the final model gets trained in the main setup.
 
-We wanted our preprocessing to match the instructor's script exactly, so we use the same steps and the same resize, and there's a test that checks it.
+We wanted our preprocessing to match the given `TestSimulation.py` exactly, so we use the same steps and the same resize, and there's a test that checks it.
 
 `imgaug` doesn't work with NumPy 2, so we wrote the augmentations ourselves with OpenCV and NumPy.
