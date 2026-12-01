@@ -1,0 +1,19 @@
+# Python
+__pycache__/
+*.pyc
+.pytest_cache/
+.venv/
+venv/
+
+# Recorded simulator data (large; each member keeps it locally)
+data/
+IMG/
+driving_log.csv
+
+# Throw-away runs
+outputs/smoke/
+
+# OS / editors
+.DS_Store
+.vscode/
+.idea/
