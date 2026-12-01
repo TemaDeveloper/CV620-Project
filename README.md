@@ -1,124 +1,107 @@
-# Self-Driving Car with a CNN (CVI620 Final Project)
+# CVI620 Final Project: Self-Driving Car
 
-We trained a CNN to steer a car in the Udacity simulator. It looks at the front camera image and predicts the steering angle. We drove the car ourselves, recorded what the camera saw and how we steered, and the network learned to copy us.
+We trained a CNN to drive a car in the Udacity simulator. It looks at the front camera image and predicts the steering angle. To train it, we drove the car ourselves and recorded what the camera saw and how we steered, so the model learns to copy us.
 
-**Team:** Artemii Fridriksen, Leo Atienza, Cynthia Salazar Benavides
+Team: Artemii Fridriksen, Leo Atienza, Cynthia Salazar Benavides
 
-## Project structure
+## What's in the repo
 
-```
-train.py                 loads data, balances, trains, plots, saves model.h5
-TestSimulation.py        runs the model in the simulator
-requirements.txt         course setup (Python 3.8, TensorFlow 2.3)
-requirements-macos.txt   Apple Silicon setup, for coding and tests only
-selfdriving/
-  config.py              all settings in one place
-  data.py                reads driving_log.csv, steering histogram, balancing
-  augmentation.py        pan, zoom, rotate, brightness, flip
-  preprocessing.py       crop, YUV, blur, resize to 200x66, normalize
-  batching.py            batch generator
-  model.py               Nvidia CNN (Figure 7)
-  plots.py               figures
-scripts/
-  make_synthetic_data.py fake data to test the code without the simulator
-tests/
-  test_pipeline.py       a check for each step
-course/                  the instructor's files, unchanged
-AGENTS.md, docs/memory/  team notes
-data/                    recorded data (not committed)
-outputs/                 figures, history.csv, best_model.h5
-```
+- `train.py` loads the data, balances it, trains the model and saves `model.h5` plus the plots
+- `TestSimulation.py` connects the model to the simulator
+- `selfdriving/` has the actual pipeline, one file per step (data, augmentation, preprocessing, batching, model, plots). All the settings are in `config.py`
+- `tests/` has a quick test for each step
+- `scripts/make_synthetic_data.py` makes fake data so you can test the code without the simulator
+- `course/` has the instructor's files, unchanged
+- `docs/memory/` and `AGENTS.md` are our team notes
+- `data/` is where recordings go (not committed, too big)
+- `outputs/` is where the plots, `history.csv` and `best_model.h5` end up
 
 ## Setup
 
-Train and drive with the course setup. A model saved with the Mac setup (TensorFlow 2.22) won't load in TensorFlow 2.3.
+Use the course setup (Python 3.8, TensorFlow 2.3) for training and for the simulator. A model saved with a newer TensorFlow won't load in 2.3.
 
-**Windows (PowerShell)**
+On Windows:
+
 ```powershell
 uv venv --python 3.8 .venv
 .venv\Scripts\Activate.ps1
 uv pip install -r requirements.txt
 ```
-No Python 3.8? Get it with `uv python install 3.8` ([uv](https://docs.astral.sh/uv/)) or from python.org. No uv? Run `py -3.8 -m venv .venv`, activate it, then `pip install -r requirements.txt`. On Linux or an Intel Mac, activate with `source .venv/bin/activate`.
 
-**Apple Silicon Mac** (coding and tests only, since TensorFlow 2.3 has no build for it)
+If you don't have Python 3.8, install it with `uv python install 3.8` or from python.org. Without uv, run `py -3.8 -m venv .venv`, activate it, then run `pip install -r requirements.txt`. On Linux or an Intel Mac, activate with `source .venv/bin/activate`.
+
+On an Apple Silicon Mac, TensorFlow 2.3 doesn't install, so that setup is only for writing code and running tests:
+
 ```bash
 python3.11 -m venv .venv
 source .venv/bin/activate
 pip install -r requirements-macos.txt
 ```
 
-Check that it works (about 15 seconds, no simulator needed):
-```bash
-python -m pytest -q
-```
+To check that everything works, run `python -m pytest -q`. It takes about 15 seconds and doesn't need the simulator.
 
-Don't upgrade `python-socketio` or `python-engineio`. With newer versions the simulator connects, but the car never moves.
+Don't upgrade `python-socketio` or `python-engineio`. With newer versions, the simulator connects but the car doesn't move.
 
-## Collect data
+## Recording data
 
-1. Download the Term 1 simulator from [udacity/self-driving-car-sim](https://github.com/udacity/self-driving-car-sim) and unzip it. On Windows, run `beta_simulator.exe`. On macOS, if it says the app is damaged, run `xattr -cr <path-to-the-app>` once.
-2. Pick **640 x 480**, **Fastest**, **Windowed**, then **Play**.
-3. Pick the **left track** and **Training Mode**.
-4. Click **Record**, pick an empty folder like `data/track1_forward`, then click **Record** again to start.
-5. Drive about 5 laps forward in the middle of the road. Steer with the mouse.
-6. Record about 5 laps the other way into a new folder like `data/track1_reverse`.
+Get the Term 1 simulator from https://github.com/udacity/self-driving-car-sim and unzip it. On Windows you run `beta_simulator.exe`. On a Mac, if it says the app is damaged, run `xattr -cr <path-to-the-app>` once.
 
-Each folder gets a `driving_log.csv` and an `IMG/` folder. We only use the center image and the steering angle. You can mix recordings from different computers. Put each one in its own folder under `data/`.
+Set it to 640 x 480, Fastest, Windowed and click Play. Pick the left track and Training Mode. Click Record, choose an empty folder like `data/track1_forward`, and click Record again to start. Drive about 5 laps in the middle of the road. Steering with the mouse gives smoother angles than the keys. Then record about 5 laps the other way into a new folder like `data/track1_reverse`.
 
-## Train
+Each folder gets a `driving_log.csv` and an `IMG/` folder. We only use the center camera and the steering angle. Recordings from different computers work together. Put each one in its own folder under `data/`.
+
+## Training
 
 ```bash
 python train.py --data data/track1_forward data/track1_reverse
 ```
 
-| Option | Default | What it does |
-|---|---|---|
-| `--epochs` | 10 | passes over the data |
-| `--steps-per-epoch` | 300 | batches per epoch |
-| `--batch-size` | 100 | images per batch |
-| `--samples-per-bin` | 1000 | max frames per steering bin |
-| `--learning-rate` | 0.0001 | Adam learning rate |
-| `--dropout` | 0.0 | dropout before the dense layers (try 0.3 if it overfits) |
-| `--patience` | 0 (off) | stop early when validation loss stops improving |
+The defaults are 10 epochs, 300 steps per epoch, batches of 100, at most 1000 frames per steering bin, and a learning rate of 0.0001. You can change them with `--epochs`, `--steps-per-epoch`, `--batch-size`, `--samples-per-bin` and `--learning-rate`. If the model overfits, try `--dropout 0.3`. `--patience` stops training early when validation loss stops getting better (it's off by default).
 
-Training saves `model.h5` (used by `TestSimulation.py`), `outputs/best_model.h5` (lowest validation loss), and the histograms, sample images and loss plot in `outputs/`.
+When it's done you get `model.h5`, which is what `TestSimulation.py` uses, and `outputs/best_model.h5`, the epoch with the lowest validation loss. The histograms, sample images and loss plot go in `outputs/` too.
 
-## Test in the simulator
+## Testing in the simulator
 
-1. Activate the course setup.
-2. Start the model:
-   ```bash
-   python TestSimulation.py
-   python TestSimulation.py --model outputs/best_model.h5 --speed 12
-   ```
-   Wait for `Waiting for the simulator on port 4567 ...`.
-3. Open the simulator with the same settings, pick the same track, then **Autonomous Mode**.
+Activate the course setup and start the model:
 
-`--speed` is the top speed (default 10 mph). Go slower if the car wobbles in sharp turns.
+```bash
+python TestSimulation.py
+```
 
-## Approach
+Or with a different model and speed:
 
-**Balancing.** Most frames are straight driving (steering 0), so the model would learn to always go straight. We split the angles into 31 bins and keep at most 1000 frames per bin.
+```bash
+python TestSimulation.py --model outputs/best_model.h5 --speed 12
+```
 
-**Augmentation.** Each training image can get a pan (up to 10%), zoom (up to 1.3x), rotation (up to 5 degrees), brightness change (x0.4 to x1.2) and horizontal flip. Each one has a 50% chance. A flip also flips the sign of the steering angle. Validation images stay as they are.
+Wait until it says `Waiting for the simulator on port 4567 ...`, then open the simulator with the same settings, pick the same track and go into Autonomous Mode. The default top speed is 10 mph. If the car wobbles in sharp turns, slow it down.
 
-**Preprocessing.** Crop rows 60 to 135 (road only), convert to YUV, apply a 3x3 Gaussian blur, resize to 200x66, and divide by 255. Training and the simulator use the same function.
+## How it works
 
-**Batching.** The generator loads one batch at a time, so the data doesn't need to fit in memory.
+Most of a lap is straight driving, so most frames have a steering angle of 0. If you train on that, the model learns to always go straight. So we split the angles into 31 bins and keep at most 1000 frames in each one.
 
-**Model.** The Nvidia CNN from Figure 7: 5 conv layers (24, 36 and 48 filters of 5x5 with stride 2, then two layers of 64 filters of 3x3), dense layers of 100, 50 and 10, and 1 output. ELU, Adam (learning rate 0.0001), MSE loss, about 252,000 parameters. Figure 7 shows 1164 after Flatten, but our last conv layer outputs 1x18x64 = 1152 values, so we use 1152.
+For augmentation, each training image has a 50% chance of each of these: a pan (up to 10%), a zoom (up to 1.3x), a small rotation (up to 5 degrees), a brightness change (x0.4 to x1.2) and a horizontal flip. When we flip an image we flip the steering angle too. We don't touch the validation images.
 
-**Driving.** `TestSimulation.py` gets each frame on port 4567, predicts the steering angle, and sends throttle as `1 - speed / max_speed`, so the car slows down near the top speed.
+For preprocessing, we crop rows 60 to 135 so only the road is left, convert to YUV, apply a 3x3 Gaussian blur, resize to 200x66, then divide by 255. Training and the simulator use the same function so the model always sees the same kind of image.
 
-## Problems we hit
+The batch generator loads one batch at a time, so the whole dataset doesn't have to fit in memory.
 
-| Problem | Fix |
-|---|---|
-| The CSV saves full image paths from the computer that recorded it. | We keep only the file name and look for it in the `IMG/` folder next to the CSV. |
-| Most frames have steering 0, so the model leans toward driving straight. | Balancing with a cap per bin. |
-| Track 1 has mostly left turns. | Laps in both directions, plus random flips. |
-| New Socket.IO versions connect, but the car doesn't move. | We pinned `python-socketio==4.2.1` and `python-engineio==3.8.2.post1`, the course versions. |
-| A model saved in TensorFlow 2.22 won't load in 2.3, and the instructor's `TestSimulation.py` crashes on NumPy 2. | We train the final model in the course setup. |
-| Our preprocessing could drift from the instructor's script. | Same steps and the same resize. A test checks that they match. |
-| `imgaug` doesn't work with NumPy 2. | We wrote the augmentations with OpenCV and NumPy. |
+The model is the Nvidia CNN from Figure 7. It has 5 conv layers (24, 36 and 48 filters of 5x5 with stride 2, then two layers of 64 filters of 3x3), then dense layers of 100, 50 and 10, and 1 output for the steering angle. We used ELU, Adam with a learning rate of 0.0001 and MSE loss. It's about 252,000 parameters. Figure 7 says 1164 after Flatten, but our last conv layer gives 1x18x64 = 1152 values, so that's what we use.
+
+When driving, `TestSimulation.py` gets each frame on port 4567, predicts the steering angle and sends back a throttle of `1 - speed / max_speed`. So the car speeds up when it's slow and eases off near the top speed.
+
+## Problems we ran into
+
+The CSV saves full image paths from whatever computer recorded it, so it breaks on any other computer. Now we only keep the file name and look for it in the `IMG/` folder next to the CSV.
+
+Most frames have a steering angle of 0, so the model leaned toward driving straight. Balancing the data fixed that.
+
+Track 1 is mostly left turns, so we drove it both ways and added random flips.
+
+Newer Socket.IO versions connect but the car doesn't move. We pinned `python-socketio==4.2.1` and `python-engineio==3.8.2.post1`, same as the course.
+
+A model saved in TensorFlow 2.22 won't load in 2.3, and the instructor's `TestSimulation.py` crashes on NumPy 2. So the final model gets trained in the course setup.
+
+We wanted our preprocessing to match the instructor's script exactly, so we use the same steps and the same resize, and there's a test that checks it.
+
+`imgaug` doesn't work with NumPy 2, so we wrote the augmentations ourselves with OpenCV and NumPy.
