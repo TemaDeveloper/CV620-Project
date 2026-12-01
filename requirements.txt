@@ -1,18 +1,33 @@
-# Tested on macOS (Apple Silicon) with Python 3.11. TensorFlow supports 3.10-3.12.
-tensorflow==2.22.0
-numpy==2.4.6
-opencv-python==5.1.0.95
-pandas==3.1.2
-matplotlib==3.11.2
-scikit-learn==1.9.1
-pillow==13.0.0
+# Course environment: Python 3.8, matching the instructor's package_list.txt
+# (TensorFlow 2.3, python-socketio 4.2.1). Use this to TRAIN the final model and
+# to DRIVE it in the simulator, so model.h5 also loads in the instructor's
+# TestSimulation.py. Tested on Windows 11 with Python 3.8.
+#
+# TensorFlow 2.3 has no Apple Silicon build; on an M-series Mac use
+# requirements-macos.txt for coding and tests only (see README section 2).
+tensorflow-cpu==2.3.0
+numpy==1.18.5
+h5py==2.10.0
+protobuf==3.18.0
+opencv-python==4.5.3.56
+pandas==1.2.4
+matplotlib==3.4.3
+scikit-learn==0.24.2
+pillow==8.4.0
 
-# Simulator connection (TestSimulation.py).
-# The Udacity simulator uses the old Socket.IO protocol, so these two MUST stay
-# on these versions; newer python-socketio/engineio cannot talk to it.
-python-socketio==4.6.1
-python-engineio==3.13.2
-eventlet==0.41.3
+# Simulator connection. The Udacity simulator speaks the old Socket.IO
+# protocol, so these MUST stay on these versions (newer ones connect but the
+# car never moves). Flask is only needed by the instructor's TestSimulation.py.
+python-socketio==4.2.1
+python-engineio==3.8.2.post1
+eventlet==0.25.1
+dnspython==2.1.0
+greenlet==1.1.1
+flask==1.1.2
+itsdangerous==2.0.1
+jinja2==3.0.1
+markupsafe==2.0.1
+werkzeug==2.0.1
 
 # Tests
-pytest==9.2.0
+pytest==6.2.5

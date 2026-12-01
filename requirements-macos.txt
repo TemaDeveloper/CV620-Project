@@ -1,0 +1,22 @@
+# Apple Silicon development environment (TensorFlow 2.3 has no M-series build).
+# Tested on macOS (Apple Silicon) with Python 3.11. TensorFlow supports 3.10-3.12.
+# Fine for writing code and running the tests, but a model.h5 saved here does NOT
+# load in the course environment (TensorFlow 2.3), so train the final model with
+# requirements.txt instead.
+tensorflow==2.22.0
+numpy==2.4.6
+opencv-python==5.1.0.95
+pandas==3.1.2
+matplotlib==3.11.2
+scikit-learn==1.9.1
+pillow==13.0.0
+
+# Simulator connection (TestSimulation.py).
+# The Udacity simulator uses the old Socket.IO protocol, so these two MUST stay
+# on these versions; newer python-socketio/engineio cannot talk to it.
+python-socketio==4.6.1
+python-engineio==3.13.2
+eventlet==0.41.3
+
+# Tests
+pytest==9.2.0
