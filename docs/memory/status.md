@@ -1,7 +1,9 @@
 # Status
 
-Last updated 2026-12-01 by Leo. "(suggested)" means nobody has said yes yet.
-Put your name on a task when you take it.
+Last updated 2026-12-01 by Leo. Each task left is a GitHub issue in the
+milestone "Final submission (Dec 7)". The issue has the details, the target
+date and what "done" means. Labels show whose task it is. Close the issue in
+the PR that finishes it (`Closes #N`).
 
 ## Done
 
@@ -15,37 +17,21 @@ Put your name on a task when you take it.
 - [x] Read the project PDF and the Blackboard instructions; added what to
       hand in to `facts.md` (Leo)
 - [x] Downloaded the Term 1 simulator for Windows (Leo)
+- [x] Split the work into issues #5 to #20 (Leo)
 
-## Do these first
+## Who's doing what
 
-- [ ] Add Cynthia to the GitHub repo (Artemii, he owns it)
-- [ ] Decide on the 1164-neuron layer from Figure 7 (see `facts.md`) (all of us)
-- [ ] Ask the instructor for the presentation date and whether the rubric
-      criteria count equally (anyone)
+| Target | Artemii | Leo | Cynthia |
+|---|---|---|---|
+| Wed Dec 2 | #5 add Cynthia to the repo, #6 Dense(1164) decision (all of us decide) | #8 real simulator test | #7 ask Ellie for the presentation date and rubric weights |
+| Thu Dec 3 | #9 record track 1 | #10 train v1 | |
+| Fri Dec 4 | #11 recovery clips, #16 PEP 8 check | | #15 simulator server test |
+| Sat Dec 5 | | #12 fix until a full lap, #13 commit model and figures, #14 screen recording | |
+| Sun Dec 6 | #20 final check and submit | | #17 README results, #18 who did what and challenges, #19 slides (each of us does our own part) |
 
-## Data and model
-
-- [ ] Connect the real simulator in Autonomous mode. So far only a fake client
-      has been tested (Leo)
-- [ ] Record track 1: about 5 laps forward and 5 in reverse, steering with the
-      mouse. Share it as a zip on Drive or OneDrive. Never commit `data/`
-      (Artemii, suggested)
-- [ ] Train v1 with `requirements.txt` and check the plots in `outputs/` (Leo, suggested)
-- [ ] Test v1 in the simulator and note where the car leaves the road
-- [ ] Fix the bad spots: record recovery clips, lower the zero-steering cap,
-      try `--dropout 0.3` if validation loss goes up, lower `--speed`
-- [ ] Final model drives a full lap without leaving the road
-- [ ] Commit the final `model.h5` and the `outputs/` figures
-
-## What we hand in
-
-- [ ] Screen recording of a full lap in Autonomous mode (Game Bar `Win+G` or OBS)
-- [ ] README results section: final figures and what they show (Cynthia, suggested)
-- [ ] README section on who did what
-- [ ] A test for the simulator server in `tests/`. The README says we checked
-      it with a test client, but that test isn't in the repo (Cynthia, suggested)
-- [ ] Slides. Each of us presents and can explain our own part
-- [ ] Submit on Blackboard well before Mon 2026-12-07, 11:59 PM EST (one of us)
+Order that matters: #9 and #6 before #10. #10 before #12. #12 lists the bad
+spots, then #11 records clips for them. #12 before #13 and #14. #13 before
+#17. Everything before #20.
 
 ## Teamwork
 
