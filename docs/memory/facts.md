@@ -7,10 +7,29 @@ Checked on Blackboard on 2026-12-01 unless it says otherwise.
 - **Due Mon 2026-12-07, 11:59 PM EST.** No attempts after that.
 - Group submission, 3 attempts, worth 12.5 points. Someone saved a draft of
   attempt 1 on 2026-11-13.
-- Presentation date: **not known yet.**
-- What to submit (repo link, video, zip): **not known yet.** The full project
-  PDF (with Figures 5 to 7) is inside the Blackboard attempt. Nobody has added
-  it here yet.
+- Presentation date: **"TBD"** on Blackboard. No extensions.
+- **Only one of us submits.** Upload limit is 2,560 MB.
+- The project PDF is in `course/Final_Project.pdf`.
+
+## What we hand in (Blackboard and the project PDF, section 9)
+
+1. All Python scripts: preprocessing, training, testing, augmentation.
+2. A screen recording of the final model driving in the simulator.
+3. The Git repo, with a commit history that shows what each person did and a
+   clean project layout.
+4. Docs: our approach, problems we hit and how we fixed them, and how to run
+   it (setup, dependencies, how to start training and testing).
+
+## Notes from the project PDF
+
+- Section 8 says to test the model in the same environment we set up at the
+  start, because other library versions can break the simulator.
+- Figure 5 shows the cap at 1000 frames per bin. Our default matches.
+- Figure 7 shows a 1164-neuron layer between Flatten and the 100-neuron layer.
+  Our model goes straight from Flatten (1152) to 100. **We need to decide this
+  as a team.**
+- Simulator settings in Figure 1: 640 x 480, Fastest, Windowed. Use the left
+  track.
 
 ## Team ("New Group 3")
 

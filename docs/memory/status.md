@@ -11,20 +11,22 @@ Put your name on a task when you take it.
 - [x] Tested the course setup on Windows: tests, training and both simulator
       scripts work on Python 3.8 and TensorFlow 2.3 (Leo, PR #1)
 - [x] Shared memory: `AGENTS.md` and `docs/memory/` (Leo)
+- [x] Merged PR #1 and PR #2 (Leo)
+- [x] Read the project PDF and the Blackboard instructions; added what to
+      hand in to `facts.md` (Leo)
+- [x] Downloaded the Term 1 simulator for Windows (Leo)
 
 ## Do these first
 
 - [ ] Add Cynthia to the GitHub repo (Artemii, he owns it)
-- [ ] Review and merge PR #1 (Artemii or Cynthia)
-- [ ] Read the full project PDF in the Blackboard attempt and add the
-      submission and presentation details to `facts.md` (anyone)
-- [ ] Ask the instructor for the presentation date, what to submit, and
-      whether the rubric criteria count equally (anyone)
+- [ ] Decide on the 1164-neuron layer from Figure 7 (see `facts.md`) (all of us)
+- [ ] Ask the instructor for the presentation date and whether the rubric
+      criteria count equally (anyone)
 
 ## Data and model
 
-- [ ] Download the simulator and connect in Autonomous mode. So far only a
-      fake client has been tested (Leo, suggested)
+- [ ] Connect the real simulator in Autonomous mode. So far only a fake client
+      has been tested (Leo)
 - [ ] Record track 1: about 5 laps forward and 5 in reverse, steering with the
       mouse. Share it as a zip on Drive or OneDrive. Never commit `data/`
       (Artemii, suggested)
