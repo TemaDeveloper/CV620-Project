@@ -1,0 +1,91 @@
+"""Fast checks for the data pipeline and model shape (no simulator needed).
+
+Run with:  python -m pytest -q
+"""
+
+from __future__ import annotations
+
+import subprocess
+import sys
+from pathlib import Path
+
+import numpy as np
+import pandas as pd
+import pytest
+
+ROOT = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(ROOT))
+
+from selfdriving import config  # noqa: E402
+from selfdriving.augmentation import flip, random_augment  # noqa: E402
+from selfdriving.batching import batch_generator  # noqa: E402
+from selfdriving.data import balance_data, load_datasets  # noqa: E402
+from selfdriving.preprocessing import preprocess  # noqa: E402
+
+
+@pytest.fixture(scope="module")
+def dataset(tmp_path_factory) -> Path:
+    out = tmp_path_factory.mktemp("sim") / "rec"
+    subprocess.run(
+        [sys.executable, str(ROOT / "scripts" / "make_synthetic_data.py"), "--out", str(out), "--frames", "120"],
+        check=True,
+    )
+    return out
+
+
+def test_load_resolves_windows_paths(dataset):
+    df = load_datasets([str(dataset)])
+    assert len(df) == 120
+    assert all(Path(p).exists() for p in df["center"])
+    assert df["steering"].between(-1, 1).all()
+
+
+def test_balance_caps_every_bin():
+    df = pd.DataFrame({"center": ["x"] * 500, "steering": [0.0] * 400 + list(np.linspace(-1, 1, 100))})
+    balanced = balance_data(df, samples_per_bin=50)
+    counts, _ = np.histogram(balanced["steering"], bins=config.HIST_BINS, range=(-1, 1))
+    assert counts.max() <= 50
+    # Frames outside the over-full centre bin (real turns) are all kept.
+    turning = df["steering"].abs() > 1 / config.HIST_BINS
+    assert (balanced["steering"].abs() > 1 / config.HIST_BINS).sum() == turning.sum()
+
+
+def test_preprocess_shape_and_range():
+    frame = np.random.default_rng(0).integers(0, 256, (160, 320, 3), dtype=np.uint8)
+    out = preprocess(frame)
+    assert out.shape == config.INPUT_SHAPE
+    assert out.dtype == np.float32
+    assert 0.0 <= out.min() and out.max() <= 1.0
+
+
+def test_flip_reverses_steering():
+    frame = np.arange(160 * 320 * 3, dtype=np.uint8).reshape(160, 320, 3)
+    flipped, angle = flip(frame, 0.25)
+    assert angle == -0.25
+    assert np.array_equal(flipped[:, 0], frame[:, -1])
+
+
+def test_augment_only_changes_some_images():
+    rng = np.random.default_rng(1)
+    frame = np.full((160, 320, 3), 128, np.uint8)
+    frame[:, :160] = 30  # asymmetric so a flip is detectable
+    untouched = sum(np.array_equal(random_augment(frame, 0.1, rng)[0], frame) for _ in range(200))
+    # With p=0.5 for 5 transforms, ~1/32 of images are left untouched.
+    assert 0 < untouched < 200
+
+
+def test_batch_generator_shapes(dataset):
+    df = load_datasets([str(dataset)])
+    gen = batch_generator(df["center"].to_numpy(), df["steering"].to_numpy(), batch_size=8, training=True, seed=0)
+    images, labels = next(gen)
+    assert images.shape == (8, *config.INPUT_SHAPE)
+    assert labels.shape == (8,)
+
+
+def test_model_matches_figure_7():
+    from selfdriving.model import build_nvidia_model
+
+    model = build_nvidia_model()
+    conv_shapes = [tuple(layer.output.shape[1:]) for layer in model.layers if layer.name.startswith("conv2d")]
+    assert conv_shapes == [(31, 98, 24), (14, 47, 36), (5, 22, 48), (3, 20, 64), (1, 18, 64)]
+    assert model.output_shape == (None, 1)
