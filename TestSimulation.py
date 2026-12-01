@@ -1,0 +1,93 @@
+"""Drive the car in the Udacity simulator with the trained model (section 8).
+
+1. Run:  python TestSimulation.py            (uses model.h5)
+         python TestSimulation.py --model outputs/best_model.h5 --speed 12
+2. Start the simulator, pick the same track, choose AUTONOMOUS MODE.
+
+The simulator connects to this script on port 4567 and sends a "telemetry"
+event for every frame (centre-camera image + current speed). We preprocess the
+image exactly as in training, predict the steering angle, and reply with a
+"steer" event carrying the steering angle and a throttle value.
+
+The simulator speaks the old Socket.IO v1/v2 protocol, which is why
+python-socketio 4.6.1 / python-engineio 3.13.2 are pinned in requirements.txt.
+"""
+
+from __future__ import annotations
+
+import argparse
+import base64
+import os
+from io import BytesIO
+
+os.environ.setdefault("TF_CPP_MIN_LOG_LEVEL", "2")
+
+import eventlet
+import eventlet.wsgi
+import numpy as np
+import socketio
+from PIL import Image
+from tensorflow import keras
+
+from selfdriving import config
+from selfdriving.preprocessing import preprocess
+
+sio = socketio.Server()
+app = socketio.WSGIApp(sio)
+model: keras.Model | None = None
+max_speed = config.MAX_SPEED
+
+
+def send_control(steering_angle: float, throttle: float) -> None:
+    sio.emit(
+        "steer",
+        data={"steering_angle": str(steering_angle), "throttle": str(throttle)},
+        skip_sid=True,
+    )
+
+
+@sio.on("connect")
+def connect(sid, environ):
+    print("Simulator connected")
+    send_control(0.0, 0.0)
+
+
+@sio.on("telemetry")
+def telemetry(sid, data=None):
+    if not data:
+        # The simulator is in manual mode; hand control back to the user.
+        sio.emit("manual", data={}, skip_sid=True)
+        return
+
+    speed = float(data["speed"])
+    frame = np.asarray(Image.open(BytesIO(base64.b64decode(data["image"]))).convert("RGB"))
+    image = preprocess(frame)[np.newaxis, ...]
+
+    steering = float(model(image, training=False).numpy()[0, 0])
+    steering = float(np.clip(steering, -1.0, 1.0))
+    # Ease off the throttle as the car approaches max_speed (negative = brake).
+    throttle = 1.0 - speed / max_speed
+
+    print(f"steering {steering:+.4f}   throttle {throttle:+.3f}   speed {speed:5.2f}")
+    send_control(steering, throttle)
+
+
+def main() -> None:
+    global model, max_speed
+    parser = argparse.ArgumentParser(description="Serve steering predictions to the simulator.")
+    parser.add_argument("--model", default="model.h5", help="path to the trained model")
+    parser.add_argument("--speed", type=float, default=config.MAX_SPEED, help="target top speed (mph)")
+    parser.add_argument("--port", type=int, default=config.SERVER_PORT)
+    args = parser.parse_args()
+
+    max_speed = args.speed
+    model = keras.models.load_model(args.model, compile=False)
+    # Warm-up call so the first simulator frame is not slowed by graph tracing.
+    model(np.zeros((1, *config.INPUT_SHAPE), dtype=np.float32), training=False)
+    print(f"Loaded {args.model}. Waiting for the simulator on port {args.port} ...")
+
+    eventlet.wsgi.server(eventlet.listen(("", args.port)), app)
+
+
+if __name__ == "__main__":
+    main()
