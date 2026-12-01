@@ -16,7 +16,8 @@ what the camera saw and how we steered, and train the network to copy us.
 .
 ├── train.py                  # loads data, balances, trains, plots, saves model.h5
 ├── TestSimulation.py         # connects the trained model to the simulator
-├── requirements.txt          # exact package versions
+├── requirements.txt          # course environment (Python 3.8, TensorFlow 2.3)
+├── requirements-macos.txt    # Apple Silicon coding/tests environment
 ├── selfdriving/              # the pipeline, one module per assignment step
 │   ├── config.py             # all constants (crop rows, image size, batch size ...)
 │   ├── data.py               # read driving_log.csv, steering histogram, balancing
@@ -47,31 +48,47 @@ what the camera saw and how we steered, and train the network to copy us.
 
 ## 2. Environment setup
 
-Use Python **3.10, 3.11 or 3.12** (TensorFlow does not support newer versions yet).
-We tested on Python 3.11.
+There are two environments. Train the final model and run the simulator in the
+**course environment**; the Mac one is only for writing code.
 
-**macOS / Linux**
+| File | Python | TensorFlow | Use it for |
+|---|---|---|---|
+| `requirements.txt` | 3.8 | 2.3 (same as the instructor's `package_list.txt`) | training the final `model.h5`, driving in the simulator (Windows / Linux / Intel Mac) |
+| `requirements-macos.txt` | 3.11 | 2.22 | coding and running the tests on an Apple Silicon Mac (TensorFlow 2.3 has no M-series build) |
+
+Why it matters: a `model.h5` saved by TensorFlow 2.22 does not load in
+TensorFlow 2.3, and the instructor's `TestSimulation.py` only runs on the old
+NumPy that comes with TensorFlow 2.3. Training in the course environment means
+our model works with both our `TestSimulation.py` and the instructor's.
+
+**Course environment (Windows, PowerShell)**
+
+If Python 3.8 is not installed, the easiest way to get it is
+[uv](https://docs.astral.sh/uv/) (`uv python install 3.8`), or install 3.8 from
+python.org.
+```powershell
+uv venv --python 3.8 .venv
+.venv\Scripts\Activate.ps1
+uv pip install -r requirements.txt
+```
+Without uv: `py -3.8 -m venv .venv`, activate it, then `pip install -r requirements.txt`.
+On Linux or an Intel Mac, activate with `source .venv/bin/activate` instead.
+
+**Apple Silicon Mac (coding and tests only)**
 ```bash
 python3.11 -m venv .venv
 source .venv/bin/activate
-pip install -r requirements.txt
+pip install -r requirements-macos.txt
 ```
 
-**Windows (PowerShell)**
-```powershell
-py -3.11 -m venv .venv
-.venv\Scripts\Activate.ps1
-pip install -r requirements.txt
-```
-
-Check that everything works (takes about 10 seconds, no simulator needed):
+Check that everything works (takes about 15 seconds, no simulator needed):
 ```bash
 python -m pytest -q
 ```
 
-> **Important:** `python-socketio==4.6.1` and `python-engineio==3.13.2` must stay
-> at these versions. The simulator uses an old version of the Socket.IO protocol,
-> and newer packages connect without errors but the car never moves.
+> **Important:** never upgrade `python-socketio` or `python-engineio`. The
+> simulator uses an old version of the Socket.IO protocol, and newer packages
+> connect without errors but the car never moves.
 
 ---
 
@@ -149,7 +166,7 @@ produce a model that can drive.
 
 ## 5. Testing in the simulator
 
-1. Activate the same virtual environment used for training.
+1. Activate the course environment (`requirements.txt`) used for training.
 2. Start the model server:
    ```bash
    python TestSimulation.py                      # uses model.h5
@@ -214,6 +231,8 @@ target speed.
 | The CSV stores absolute image paths from the computer that recorded the data (often Windows paths), so it breaks on any other machine. | `load_driving_log` keeps only the file name and looks it up in the `IMG/` folder next to the CSV. |
 | Most frames have steering = 0, which biases the model towards driving straight. | Histogram-based balancing with a cap per bin (`balance_data`). |
 | Track 1 has mostly left turns. | Recording laps in both directions, plus random horizontal flips with reversed steering. |
-| The simulator only talks to old Socket.IO servers; new versions connect but the car does not move. | Pinned `python-socketio==4.6.1` and `python-engineio==3.13.2`. Checked with a test client that sends the same telemetry messages as the simulator. |
-| The `imgaug` library often used for this project does not work with NumPy 2. | Wrote the augmentations with OpenCV and NumPy (`selfdriving/augmentation.py`). |
+| The simulator only talks to old Socket.IO servers; new versions connect but the car does not move. | Pinned `python-socketio==4.2.1` and `python-engineio==3.8.2.post1` (the course versions). Checked with a test client that sends the same telemetry messages as the simulator. |
+| A `model.h5` saved by TensorFlow 2.22 does not load in TensorFlow 2.3 (`Unrecognized keyword arguments: batch_shape`), and the instructor's `TestSimulation.py` crashes on NumPy 2. | The final model is trained in the course environment (Python 3.8, TensorFlow 2.3). The Apple Silicon environment is kept only for coding, because TensorFlow 2.3 has no M-series build. |
+| Our preprocessing could drift from the instructor's `TestSimulation.py`. | Same steps and the same default resize interpolation, so the model sees identical images in both scripts. |
+| The `imgaug` library often used for this project does not work with NumPy 2 (our Mac environment). | Wrote the augmentations with OpenCV and NumPy (`selfdriving/augmentation.py`). |
 | Training and driving could prepare images differently, which breaks the model silently. | One shared `preprocess` function and one `config.py` for both scripts. |

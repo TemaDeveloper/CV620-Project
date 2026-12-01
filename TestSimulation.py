@@ -10,7 +10,7 @@ image exactly as in training, predict the steering angle, and reply with a
 "steer" event carrying the steering angle and a throttle value.
 
 The simulator speaks the old Socket.IO v1/v2 protocol, which is why
-python-socketio 4.6.1 / python-engineio 3.13.2 are pinned in requirements.txt.
+python-socketio 4.2.1 / python-engineio 3.8.2.post1 are pinned in requirements.txt.
 """
 
 from __future__ import annotations
