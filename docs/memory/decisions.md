@@ -4,6 +4,18 @@ Newest first. Each entry has the date, who, what we decided, and why. Don't
 edit old entries. If a decision changes, add a new one that says which entry it
 replaces.
 
+## 2026-12-03, Artemii: PEP 8 check with flake8 (#16)
+
+We check style with `flake8` (settings in `.flake8`), pinned to 7.1.1 in
+both requirements files. We keep PEP 8's default 79-character limit and
+don't use `# noqa` to hide warnings. `course/` is skipped because it's the
+instructor's code. Plots now use matplotlib's `Figure` directly instead of
+`pyplot`, and TensorFlow is imported inside `main()`, so every import sits
+at the top of its file. A root `conftest.py` puts the repo on the path for
+the tests.
+**Why:** rubric item 5 asks for PEP 8. The default limit leaves nothing to
+argue about, and fixing the code reads better than silencing warnings.
+
 ## 2026-12-01, Leo: shared memory in the repo
 
 We keep our notes in `AGENTS.md` and `docs/memory/`.

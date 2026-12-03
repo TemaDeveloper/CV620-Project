@@ -1,0 +1,12 @@
+# PEP 8 check (rubric item 5). Run from the repo root:  flake8
+# Uses PEP 8's default 79-character line limit.
+[flake8]
+exclude =
+    .git,
+    .venv,
+    venv,
+    __pycache__,
+    data,
+    outputs,
+    # Files given by the instructor; we don't edit them.
+    course
