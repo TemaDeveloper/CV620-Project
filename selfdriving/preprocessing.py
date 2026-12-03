@@ -29,14 +29,14 @@ def load_image(path: str) -> np.ndarray:
 
 def crop_road(image: np.ndarray) -> np.ndarray:
     """Keep only the road: drop the sky above and the car bonnet below."""
-    return image[config.CROP_TOP : config.CROP_BOTTOM, :, :]
+    return image[config.CROP_TOP:config.CROP_BOTTOM, :, :]
 
 
 def preprocess(image: np.ndarray) -> np.ndarray:
-    """Turn a raw RGB frame (160 x 320 x 3) into a 66 x 200 x 3 float32 array."""
+    """Turn a raw RGB frame (160x320x3) into a 66x200x3 float32 array."""
     image = crop_road(image)
     image = cv2.cvtColor(image, cv2.COLOR_RGB2YUV)
     image = cv2.GaussianBlur(image, config.GAUSSIAN_KERNEL, 0)
-    # Default (bilinear) interpolation, the same as the given TestSimulation.py.
+    # Default (bilinear) interpolation, as in the given TestSimulation.py.
     image = cv2.resize(image, (config.IMAGE_WIDTH, config.IMAGE_HEIGHT))
     return image.astype(np.float32) / 255.0
