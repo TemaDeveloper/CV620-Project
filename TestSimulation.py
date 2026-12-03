@@ -10,7 +10,8 @@ image exactly as in training, predict the steering angle, and reply with a
 "steer" event carrying the steering angle and a throttle value.
 
 The simulator speaks the old Socket.IO v1/v2 protocol, which is why
-python-socketio 4.2.1 / python-engineio 3.8.2.post1 are pinned in requirements.txt.
+python-socketio 4.2.1 / python-engineio 3.8.2.post1 are pinned in
+requirements.txt.
 """
 
 from __future__ import annotations
@@ -20,28 +21,28 @@ import base64
 import os
 from io import BytesIO
 
-os.environ.setdefault("TF_CPP_MIN_LOG_LEVEL", "2")
-
 import eventlet
 import eventlet.wsgi
 import numpy as np
 import socketio
 from PIL import Image
-from tensorflow import keras
 
 from selfdriving import config
 from selfdriving.preprocessing import preprocess
 
 sio = socketio.Server()
 app = socketio.WSGIApp(sio)
-model: keras.Model | None = None
+model = None  # the Keras model, loaded in main()
 max_speed = config.MAX_SPEED
 
 
 def send_control(steering_angle: float, throttle: float) -> None:
     sio.emit(
         "steer",
-        data={"steering_angle": str(steering_angle), "throttle": str(throttle)},
+        data={
+            "steering_angle": str(steering_angle),
+            "throttle": str(throttle),
+        },
         skip_sid=True,
     )
 
@@ -60,31 +61,43 @@ def telemetry(sid, data=None):
         return
 
     speed = float(data["speed"])
-    frame = np.asarray(Image.open(BytesIO(base64.b64decode(data["image"]))).convert("RGB"))
+    jpeg = BytesIO(base64.b64decode(data["image"]))
+    frame = np.asarray(Image.open(jpeg).convert("RGB"))
     image = preprocess(frame)[np.newaxis, ...]
 
     steering = float(model(image, training=False).numpy()[0, 0])
     steering = float(np.clip(steering, -1.0, 1.0))
-    # Ease off the throttle as the car approaches max_speed (negative = brake).
+    # Ease off the throttle as the car nears max_speed (negative = brake).
     throttle = 1.0 - speed / max_speed
 
-    print(f"steering {steering:+.4f}   throttle {throttle:+.3f}   speed {speed:5.2f}")
+    print(f"steering {steering:+.4f}   throttle {throttle:+.3f}   "
+          f"speed {speed:5.2f}")
     send_control(steering, throttle)
 
 
 def main() -> None:
     global model, max_speed
-    parser = argparse.ArgumentParser(description="Serve steering predictions to the simulator.")
-    parser.add_argument("--model", default="model.h5", help="path to the trained model")
-    parser.add_argument("--speed", type=float, default=config.MAX_SPEED, help="target top speed (mph)")
+    parser = argparse.ArgumentParser(
+        description="Serve steering predictions to the simulator.")
+    parser.add_argument("--model", default="model.h5",
+                        help="path to the trained model")
+    parser.add_argument("--speed", type=float, default=config.MAX_SPEED,
+                        help="target top speed (mph)")
     parser.add_argument("--port", type=int, default=config.SERVER_PORT)
     args = parser.parse_args()
 
+    # Import TensorFlow here so `--help` is instant, and hide its info logs
+    # (the variable must be set before the import).
+    os.environ.setdefault("TF_CPP_MIN_LOG_LEVEL", "2")
+    from tensorflow import keras
+
     max_speed = args.speed
     model = keras.models.load_model(args.model, compile=False)
-    # Warm-up call so the first simulator frame is not slowed by graph tracing.
-    model(np.zeros((1, *config.INPUT_SHAPE), dtype=np.float32), training=False)
-    print(f"Loaded {args.model}. Waiting for the simulator on port {args.port} ...")
+    # Warm-up call so the first simulator frame isn't slowed by tracing.
+    model(np.zeros((1, *config.INPUT_SHAPE), dtype=np.float32),
+          training=False)
+    print(f"Loaded {args.model}. "
+          f"Waiting for the simulator on port {args.port} ...")
 
     eventlet.wsgi.server(eventlet.listen(("", args.port)), app)
 
