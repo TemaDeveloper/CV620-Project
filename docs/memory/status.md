@@ -19,20 +19,23 @@ the PR that finishes it (`Closes #N`).
 - [x] Downloaded the Term 1 simulator for Windows (Leo)
 - [x] Split the work into issues #5 to #20 (Leo)
 - [x] Tested the real simulator in Autonomous mode with the practice model (Leo, #8)
+- [x] Added a test for the simulator server, `tests/test_simulator.py` (Leo, #15)
 
 ## Who's doing what
 
 | Target | Artemii | Leo | Cynthia |
 |---|---|---|---|
 | Wed Dec 2 | #5 add Cynthia to the repo, #6 Dense(1164) decision (all of us decide) | #8 real simulator test | #7 ask Ellie for the presentation date and rubric weights |
-| Thu Dec 3 | #9 record track 1 | #10 train v1 | |
-| Fri Dec 4 | #11 recovery clips, #16 PEP 8 check | | #15 simulator server test |
-| Sat Dec 5 | | #12 fix until a full lap, #13 commit model and figures, #14 screen recording | |
+| Thu Dec 3 | #9 record track 1 | | #10 train v1 |
+| Fri Dec 4 | #11 recovery clips, #16 PEP 8 check | #15 simulator server test | |
+| Sat Dec 5 | | #13 commit model and figures, #14 screen recording | #12 fix until a full lap |
 | Sun Dec 6 | #20 final check and submit | | #17 README results, #18 who did what and challenges, #19 slides (each of us does our own part) |
 
 Order that matters: #9 and #6 before #10. #10 before #12. #12 lists the bad
 spots, then #11 records clips for them. #12 before #13 and #14. #13 before
 #17. Everything before #20.
+
+On Dec 4, Leo and Cynthia swapped: Cynthia took #10 and #12, Leo took #15.
 
 ## Teamwork
 
