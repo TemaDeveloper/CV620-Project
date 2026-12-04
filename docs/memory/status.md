@@ -33,6 +33,8 @@ the PR that finishes it (`Closes #N`).
 - [x] #16 PEP 8 check: `flake8` passes on all our code with the default
       79-character limit, `pytest -q` still passes, README says how to
       run it (Artemii)
+- [x] Made the code simpler to read (no type hints, plain comments) with
+      the same results: same tests, same outputs, same training (Leo)
 
 ## Who's doing what
 
