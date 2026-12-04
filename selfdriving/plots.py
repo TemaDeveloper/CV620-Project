@@ -1,33 +1,21 @@
-"""Figures saved during training, used for the report and presentation.
+"""Figures we save during training, for the README and the slides.
 
-Each function builds a bare matplotlib ``Figure`` (no pyplot) and saves it
-straight to a PNG file, so no display or GUI backend is needed.
+Each function makes a plain matplotlib Figure (no pyplot) and saves it to a
+PNG file, so it doesn't need a screen.
 """
 
-from __future__ import annotations
-
-import os
-from typing import Union
-
 import numpy as np
-import pandas as pd
 from matplotlib.figure import Figure
 
 from . import augmentation, config
 from .preprocessing import crop_road, load_image, preprocess
 
-# Union rather than "str | os.PathLike": this alias is evaluated at run time
-# and the course setup is Python 3.8, which has no "|" between types.
-PathLike = Union[str, os.PathLike]
 
-
-def plot_split(
-    train: pd.DataFrame, valid: pd.DataFrame, out_path: PathLike
-) -> None:
-    """Steering distribution of the training and validation sets."""
+def plot_split(train, valid, out_path):
+    """Steering angles in the training set and the validation set."""
     fig = Figure(figsize=(10, 4))
     axes = fig.subplots(1, 2, sharey=True)
-    sets = ((axes[0], train, "Training"), (axes[1], valid, "Validation"))
+    sets = [(axes[0], train, "Training"), (axes[1], valid, "Validation")]
     for ax, df, name in sets:
         ax.hist(df["steering"], bins=config.HIST_BINS, range=(-1, 1),
                 width=0.05)
@@ -38,11 +26,11 @@ def plot_split(
     fig.savefig(out_path, dpi=120)
 
 
-def plot_preprocessing(image_path: str, out_path: PathLike) -> None:
+def plot_preprocessing(image_path, out_path):
     """Show each preprocessing step on one frame.
 
-    Panels: the original with the crop lines, the cropped road, and the
-    final model input.
+    Shows the original with the crop lines, the cropped road, and the final
+    image the model gets.
     """
     original = load_image(image_path)
     cropped = crop_road(original)
@@ -57,7 +45,7 @@ def plot_preprocessing(image_path: str, out_path: PathLike) -> None:
     axes[1].imshow(cropped)
     axes[1].set_title(
         f"Cropped rows {config.CROP_TOP}-{config.CROP_BOTTOM}")
-    # YUV shown as if it were RGB, which is why the colours look odd.
+    # The YUV image is shown as if it were RGB, so the colours look off.
     axes[2].imshow(final)
     axes[2].set_title("YUV + blur + 200x66 (model input)")
     for ax in axes:
@@ -66,10 +54,8 @@ def plot_preprocessing(image_path: str, out_path: PathLike) -> None:
     fig.savefig(out_path, dpi=120)
 
 
-def plot_augmentations(
-    image_path: str, steering: float, out_path: PathLike, seed: int = 0
-) -> None:
-    """Show every augmentation applied on its own to the same frame."""
+def plot_augmentations(image_path, steering, out_path, seed=0):
+    """Show each augmentation on its own, on the same frame."""
     rng = np.random.default_rng(seed)
     image = load_image(image_path)
     flipped, flipped_steering = augmentation.flip(image, steering)
@@ -84,7 +70,7 @@ def plot_augmentations(
 
     fig = Figure(figsize=(12, 5))
     axes = fig.subplots(2, 3)
-    for ax, (name, img, angle) in zip(axes.ravel(), samples):
+    for ax, (name, img, angle) in zip(axes.flatten(), samples):
         ax.imshow(img)
         ax.set_title(f"{name}  (steering {angle:+.3f})")
         ax.axis("off")
@@ -92,8 +78,8 @@ def plot_augmentations(
     fig.savefig(out_path, dpi=120)
 
 
-def plot_history(history: dict, out_path: PathLike) -> None:
-    """Training vs validation loss per epoch."""
+def plot_history(history, out_path):
+    """Training loss and validation loss for each epoch."""
     epochs = np.arange(1, len(history["loss"]) + 1)
     fig = Figure(figsize=(7, 4))
     ax = fig.subplots()
