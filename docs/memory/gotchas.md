@@ -41,3 +41,14 @@ RGB so training and driving see the same colors. Always load images with it.
 ## Python 3.8 isn't installed
 
 Run `uv python install 3.8`, then `uv venv --python 3.8 .venv`.
+
+## The Term 1 simulator crashes right after Play
+
+On a Windows Insider build (10.0.26300) `beta_simulator.exe` (Term 1, Version
+2) closes about 5 seconds after Play, every time, with no error on screen. The
+Windows event log shows `APPCRASH`, exception `0xc0000005` at offset
+`0x0000000000e40ee3`. `-force-d3d9` didn't help.
+**Fix:** use the Version 1 Windows 64-bit build from the same Udacity repo
+(`simulator-windows-64.zip`, Nov 2016). It runs, and Autonomous mode works with
+our `TestSimulation.py`.
+
