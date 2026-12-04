@@ -1,6 +1,6 @@
-"""Nvidia end-to-end driving CNN (assignment section 7, Figure 7).
+"""The Nvidia model (project PDF section 7, Figure 7).
 
-Layer sizes, with the 66 x 200 x 3 input:
+Layer sizes with a 66 x 200 x 3 input:
 
     Conv 24 @ 5x5, stride 2  -> 31 x 98 x 24
     Conv 36 @ 5x5, stride 2  -> 14 x 47 x 36
@@ -10,13 +10,11 @@ Layer sizes, with the 66 x 200 x 3 input:
     Flatten                  ->  1152
     Dense 100 -> Dense 50 -> Dense 10 -> Dense 1 (steering angle)
 
-(Figure 7 labels the flatten layer "1164 neurons"; with this input size the
-convolution output is 1 x 18 x 64 = 1152 values, which is what Keras builds.)
+Figure 7 says "1164 neurons" after Flatten, but 1 x 18 x 64 is 1152, and
+that's what Keras builds. The 1164 comes from the original Nvidia paper.
 
-Input normalisation (pixel / 255) is done in ``preprocessing.preprocess``.
+Dividing the pixels by 255 happens in preprocessing.preprocess.
 """
-
-from __future__ import annotations
 
 from tensorflow import keras
 from tensorflow.keras import layers
@@ -24,14 +22,12 @@ from tensorflow.keras import layers
 from . import config
 
 
-def build_nvidia_model(
-    learning_rate: float = config.LEARNING_RATE, dropout: float = 0.0
-) -> keras.Model:
-    """Build and compile the Nvidia model for steering-angle regression.
+def build_nvidia_model(learning_rate=config.LEARNING_RATE, dropout=0.0):
+    """Build and compile the model. It predicts one steering angle.
 
-    ELU activations keep gradients flowing for negative inputs (steering can
-    be negative). ``dropout`` > 0 adds dropout before the dense layers, which
-    helps if validation loss starts rising while training loss keeps falling.
+    ELU works with negative values, and steering can be negative. If dropout
+    is more than 0, a dropout layer goes before the dense layers. That helps
+    when the validation loss goes up while the training loss keeps going down.
     """
     model = keras.Sequential(
         [

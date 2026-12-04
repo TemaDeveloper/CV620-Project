@@ -1,1 +1,1 @@
-"""Behavioural-cloning pipeline for the Udacity self-driving car simulator."""
+"""Code for teaching a model to drive in the Udacity simulator."""

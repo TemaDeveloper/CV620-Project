@@ -1,12 +1,8 @@
-"""Batch generator used during training (assignment section 6).
+"""Batch generator for training (project PDF section 6).
 
-Images are loaded from disk batch by batch instead of all at once, so the
-dataset does not need to fit in memory.
+It loads the images from disk one batch at a time, so the whole dataset
+doesn't have to fit in memory.
 """
-
-from __future__ import annotations
-
-from collections.abc import Iterator
 
 import numpy as np
 
@@ -15,32 +11,28 @@ from .augmentation import random_augment
 from .preprocessing import load_image, preprocess
 
 
-def batch_generator(
-    image_paths: np.ndarray,
-    steerings: np.ndarray,
-    batch_size: int = config.BATCH_SIZE,
-    training: bool = True,
-    seed: int | None = None,
-) -> Iterator[tuple[np.ndarray, np.ndarray]]:
-    """Yield ``(images, steerings)`` batches forever.
+def batch_generator(image_paths, steerings, batch_size=config.BATCH_SIZE,
+                    training=True, seed=None):
+    """Keep giving (images, steerings) batches.
 
-    ``training=True``: samples are drawn at random and augmented.
-    ``training=False`` (validation): samples are drawn at random but left
-    unaugmented, so validation loss measures performance on real frames.
+    Each batch is a random pick of frames. With training=True the frames get
+    augmented. With training=False (validation) they're left as they are, so
+    the validation loss shows how the model does on real frames.
     """
     rng = np.random.default_rng(seed)
     n = len(image_paths)
     if n == 0:
-        raise ValueError("batch_generator received an empty dataset")
+        raise ValueError("batch_generator got an empty dataset")
 
     while True:
-        images = np.empty((batch_size, *config.INPUT_SHAPE), dtype=np.float32)
-        labels = np.empty(batch_size, dtype=np.float32)
-        for i, idx in enumerate(rng.integers(0, n, size=batch_size)):
-            image = load_image(image_paths[idx])
-            steering = float(steerings[idx])
+        images = []
+        labels = []
+        picks = rng.integers(0, n, size=batch_size)
+        for i in picks:
+            image = load_image(image_paths[i])
+            steering = float(steerings[i])
             if training:
                 image, steering = random_augment(image, steering, rng)
-            images[i] = preprocess(image)
-            labels[i] = steering
-        yield images, labels
+            images.append(preprocess(image))
+            labels.append(steering)
+        yield np.array(images), np.array(labels, dtype=np.float32)
