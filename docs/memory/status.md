@@ -18,6 +18,7 @@ the PR that finishes it (`Closes #N`).
       hand in to `facts.md` (Leo)
 - [x] Downloaded the Term 1 simulator for Windows (Leo)
 - [x] Split the work into issues #5 to #20 (Leo)
+- [x] Tested the real simulator in Autonomous mode with the practice model (Leo, #8)
 
 ## Who's doing what
 
