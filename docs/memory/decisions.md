@@ -4,6 +4,20 @@ Newest first. Each entry has the date, who, what we decided, and why. Don't
 edit old entries. If a decision changes, add a new one that says which entry it
 replaces.
 
+## 2026-12-04, Artemii: clean recordings before training (#9)
+
+We train on cleaned copies of the recordings (`scripts/clean_recording.py`).
+It drops frames where the ground in front of the car is sand instead of
+asphalt, 20 frames either side of those stretches, and frames under 1 mph.
+The raw recordings stay as they are.
+**Why:** Artemii's three recordings went onto the dirt in 11 %, 34 % and
+49 % of frames. The model copies the data, so those frames teach it to
+leave the road. Cleaning kept 6,254 of 9,073 frames (2,952 after
+balancing). We checked the detector by eye on frames from the recordings.
+Left turns still outnumber right turns about 2 to 1 in the kept data; the
+random flip in augmentation evens that out. About 230 kept frames are at
+full lock (+-1.0); if the car oversteers, try dropping those.
+
 ## 2026-12-01, Leo: shared memory in the repo
 
 We keep our notes in `AGENTS.md` and `docs/memory/`.

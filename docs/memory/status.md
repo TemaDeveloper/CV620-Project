@@ -19,6 +19,9 @@ the PR that finishes it (`Closes #N`).
 - [x] Downloaded the Term 1 simulator for Windows (Leo)
 - [x] Split the work into issues #5 to #20 (Leo)
 - [x] Tested the real simulator in Autonomous mode with the practice model (Leo, #8)
+- [x] #9 recorded track 1 on the Mac simulator, three recordings, and added
+      `scripts/clean_recording.py` to remove off-road and stopped frames:
+      6,254 clean frames, 2,952 after balancing (Artemii)
 
 ## Who's doing what
 

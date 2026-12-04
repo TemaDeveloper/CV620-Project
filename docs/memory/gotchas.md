@@ -41,3 +41,17 @@ RGB so training and driving see the same colors. Always load images with it.
 ## Python 3.8 isn't installed
 
 Run `uv python install 3.8`, then `uv venv --python 3.8 .venv`.
+
+## Mac simulator won't open ("Launch failed", error 111)
+
+The Term 1 Mac zip loses the program's executable permission. On Apple
+Silicon it also needs Rosetta (it's an Intel app).
+**Fix:** `chmod +x beta_simulator_mac.app/Contents/MacOS/beta_simulator_mac`,
+then open the app. The `xattr -cr` step is only needed if the zip was
+downloaded with a browser.
+
+## Two recordings end up in one CSV
+
+Recording into a folder that already has a `driving_log.csv` adds to it.
+**Fix:** use a new empty folder for each recording, or split the rows by
+the time in the image file names (gaps of more than 2 seconds).
