@@ -9,12 +9,9 @@ from __future__ import annotations
 import os
 from pathlib import Path
 
-import matplotlib
-
-matplotlib.use("Agg")  # save figures to disk; no window needed
-import matplotlib.pyplot as plt
 import numpy as np
 import pandas as pd
+from matplotlib.figure import Figure
 
 from . import config
 
@@ -45,7 +42,8 @@ def load_driving_log(data_dir: str | os.PathLike) -> pd.DataFrame:
     # Some recordings contain a header row; drop it if present.
     df = df[df["center"].str.strip().str.lower() != "center"]
 
-    df["center"] = [str(data_dir / "IMG" / _image_name(p)) for p in df["center"]]
+    img_dir = data_dir / "IMG"
+    df["center"] = [str(img_dir / _image_name(p)) for p in df["center"]]
     df["steering"] = df["steering"].astype(float)
     return df[["center", "steering"]].reset_index(drop=True)
 
@@ -62,7 +60,8 @@ def load_datasets(data_dirs: list[str]) -> pd.DataFrame:
     exists = df["center"].map(os.path.exists)
     missing = int((~exists).sum())
     if missing:
-        print(f"Warning: {missing} rows point to missing images and were dropped.")
+        print(f"Warning: {missing} rows point to missing images "
+              "and were dropped.")
     df = df[exists].reset_index(drop=True)
     if df.empty:
         raise ValueError("No usable rows found. Check the data folder paths.")
@@ -115,13 +114,16 @@ def plot_steering_histogram(
     hist, edges, centers = steering_histogram(df["steering"].to_numpy(), bins)
     width = edges[1] - edges[0]
 
-    fig, ax = plt.subplots(figsize=(7, 4))
+    # A bare Figure (no pyplot) renders straight to a file, so no display or
+    # GUI backend is needed.
+    fig = Figure(figsize=(7, 4))
+    ax = fig.subplots()
     ax.bar(centers, hist, width=width * 0.9)
-    ax.plot((-1, 1), (samples_per_bin, samples_per_bin), label="samples per bin cap")
+    ax.plot((-1, 1), (samples_per_bin, samples_per_bin),
+            label="samples per bin cap")
     ax.set_xlabel("Steering angle")
     ax.set_ylabel("Number of frames")
     ax.set_title(f"{title} ({len(df)} frames)")
     ax.legend()
     fig.tight_layout()
     fig.savefig(out_path, dpi=120)
-    plt.close(fig)

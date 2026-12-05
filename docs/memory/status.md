@@ -1,6 +1,6 @@
 # Status
 
-Last updated 2026-12-01 by Leo. Each task left is a GitHub issue in the
+Last updated 2026-12-03 by Artemii. Each task left is a GitHub issue in the
 milestone "Final submission (Dec 7)". The issue has the details, the target
 date and what "done" means. Labels show whose task it is. Close the issue in
 the PR that finishes it (`Closes #N`).
@@ -27,6 +27,9 @@ the PR that finishes it (`Closes #N`).
 - [x] README results and who did what drafted with v3 (Cynthia, #17, #18;
       Artemii's part in #18 still from his commits)
 - [x] Added a test for the simulator server, `tests/test_simulator.py` (Leo, #15)
+- [x] #16 PEP 8 check: `flake8` passes on all our code with the default
+      79-character limit, `pytest -q` still passes, README says how to
+      run it (Artemii)
 
 ## Who's doing what
 

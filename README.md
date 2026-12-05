@@ -40,6 +40,8 @@ pip install -r requirements-macos.txt
 
 To check that everything works, run `python -m pytest -q`. It takes about 15 seconds and doesn't need the simulator.
 
+To check the code style, run `flake8` from the repo root. It checks our code against PEP 8 (79-character lines) and prints nothing when everything passes. The settings are in `.flake8`, which skips `course/` because those files are the instructor's.
+
 Don't upgrade `python-socketio` or `python-engineio`. With newer versions, the simulator connects but the car doesn't move.
 
 ## Recording data

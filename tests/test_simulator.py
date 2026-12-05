@@ -15,7 +15,7 @@ import pytest
 import tensorflow as tf
 from PIL import Image
 
-import TestSimulation as server
+import TestSimulation
 from selfdriving import config
 
 
@@ -39,8 +39,8 @@ def sent(monkeypatch):
     def fake_emit(event, data=None, skip_sid=None):
         messages.append((event, data))
 
-    monkeypatch.setattr(server.sio, "emit", fake_emit)
-    monkeypatch.setattr(server, "max_speed", 10.0)
+    monkeypatch.setattr(TestSimulation.sio, "emit", fake_emit)
+    monkeypatch.setattr(TestSimulation, "max_speed", 10.0)
     return messages
 
 
@@ -52,13 +52,13 @@ def use_fake_model(monkeypatch, angle):
         inputs.append(image)
         return tf.constant([[angle]])
 
-    monkeypatch.setattr(server, "model", fake_model)
+    monkeypatch.setattr(TestSimulation, "model", fake_model)
     return inputs
 
 
 def test_server_sends_steering_and_throttle(monkeypatch, sent):
     inputs = use_fake_model(monkeypatch, 0.25)
-    server.telemetry("sid", camera_frame(speed=4.0))
+    TestSimulation.telemetry("sid", camera_frame(speed=4.0))
 
     assert len(sent) == 1
     event, data = sent[0]
@@ -72,20 +72,20 @@ def test_server_sends_steering_and_throttle(monkeypatch, sent):
 
 def test_server_keeps_steering_between_minus_1_and_1(monkeypatch, sent):
     use_fake_model(monkeypatch, 2.5)
-    server.telemetry("sid", camera_frame(speed=4.0))
+    TestSimulation.telemetry("sid", camera_frame(speed=4.0))
     assert float(sent[0][1]["steering_angle"]) == 1.0
 
     use_fake_model(monkeypatch, -3.0)
-    server.telemetry("sid", camera_frame(speed=4.0))
+    TestSimulation.telemetry("sid", camera_frame(speed=4.0))
     assert float(sent[1][1]["steering_angle"]) == -1.0
 
 
 def test_server_hands_back_control_in_manual_mode(sent):
     # The simulator sends an empty message when it's in manual mode.
-    server.telemetry("sid", None)
+    TestSimulation.telemetry("sid", None)
     assert sent == [("manual", {})]
 
 
 def test_server_stops_the_car_when_the_simulator_connects(sent):
-    server.connect("sid", {})
+    TestSimulation.connect("sid", {})
     assert sent == [("steer", {"steering_angle": "0.0", "throttle": "0.0"})]

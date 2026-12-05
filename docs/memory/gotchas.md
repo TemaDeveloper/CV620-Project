@@ -42,6 +42,15 @@ RGB so training and driving see the same colors. Always load images with it.
 
 Run `uv python install 3.8`, then `uv venv --python 3.8 .venv`.
 
+## `str | None` crashes on Python 3.8
+
+`TypeError: unsupported operand type(s) for |: 'type' and 'type'`
+Python 3.8 only allows `X | Y` in type hints, and only because each file
+starts with `from __future__ import annotations`. Anywhere it actually runs,
+like a type alias at module level, it crashes. The Mac setup (Python 3.11)
+doesn't catch this.
+**Fix:** use `typing.Union[X, Y]` / `typing.Optional[X]` outside annotations.
+
 ## The Term 1 simulator crashes right after Play
 
 On a Windows Insider build (10.0.26300) `beta_simulator.exe` (Term 1, Version
