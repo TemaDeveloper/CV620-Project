@@ -13,10 +13,10 @@ import cv2
 import numpy as np
 import pandas as pd
 
-ROOT = Path(__file__).resolve().parents[1]
-sys.path.insert(0, str(ROOT))
+from selfdriving import cleaning, config
 
-from selfdriving import cleaning, config  # noqa: E402
+# The repo root is on sys.path thanks to the root-level conftest.py.
+ROOT = Path(__file__).resolve().parents[1]
 
 ASPHALT_BGR = (110, 110, 110)  # grey
 SAND_BGR = (90, 170, 210)      # yellow-brown, like the dirt on track 1
