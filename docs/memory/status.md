@@ -19,6 +19,13 @@ the PR that finishes it (`Closes #N`).
 - [x] Downloaded the Term 1 simulator for Windows (Leo)
 - [x] Split the work into issues #5 to #20 (Leo)
 - [x] Tested the real simulator in Autonomous mode with the practice model (Leo, #8)
+- [x] Trained v1 and v2 and tested them in the simulator (Cynthia, #10)
+- [x] Re-recorded the training set with 21 recovery clips and cleaned it with
+      `scripts/clean_cynthia.py` (Cynthia, #11)
+- [x] v3 drives full laps of track 1; root `model.h5` is v3's best epoch
+      (val_loss 0.1103) (Cynthia, #12)
+- [x] README results and who did what drafted with v3 (Cynthia, #17, #18;
+      Artemii's part in #18 still from his commits)
 
 ## Who's doing what
 
@@ -26,7 +33,7 @@ the PR that finishes it (`Closes #N`).
 |---|---|---|---|
 | Wed Dec 2 | #5 add Cynthia to the repo, #6 Dense(1164) decision (all of us decide) | #8 real simulator test | #7 ask Ellie for the presentation date and rubric weights |
 | Thu Dec 3 | #9 record track 1 | | #10 train v1 |
-| Fri Dec 4 | #11 recovery clips, #16 PEP 8 check | #15 simulator server test | |
+| Fri Dec 4 | #16 PEP 8 check | #15 simulator server test | #11 recovery clips |
 | Sat Dec 5 | | #13 commit model and figures, #14 screen recording | #12 fix until a full lap |
 | Sun Dec 6 | #20 final check and submit | | #17 README results, #18 who did what and challenges, #19 slides (each of us does our own part) |
 
@@ -35,6 +42,7 @@ spots, then #11 records clips for them. #12 before #13 and #14. #13 before
 #17. Everything before #20.
 
 On Dec 4 Leo and Cynthia swapped: Cynthia took #10 and #12 so she has model work, Leo took #15.
+Later on Dec 4 Artemii agreed that Cynthia records the #11 recovery clips.
 In #19, Cynthia presents training and results, and Leo presents setup, tests and the demo.
 
 ## Teamwork
