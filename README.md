@@ -151,7 +151,7 @@ Recovery clips need different cleaning than normal laps. A cleaning step that dr
 
 **Artemii Fridriksen:** built the pipeline: loading the driving logs, balancing, augmentation, preprocessing, the batch generator, the Nvidia model, `train.py` with the plots, and `TestSimulation.py`. Wrote the tests and the fake-data script, recorded and cleaned the track 1 data (#9), the cleaning script (#27) and the PEP 8 cleanup (#25).
 
-**Leo Atienza:** switched the project to the course setup (Python 3.8, TensorFlow 2.3) so our model loads in the given `TestSimulation.py`, and matched our resize to it. Added the team notes and the course files, split the work into issues, rewrote the README, got the simulator running in Autonomous mode (#8), and is writing the simulator server test (#15).
+**Leo Atienza:** switched the project to the course setup (Python 3.8, TensorFlow 2.3) so our model loads in the given `TestSimulation.py`, and matched our resize to it. Added the team notes and the course files, split the work into issues, rewrote the README, got the simulator running in Autonomous mode (#8), is writing the simulator server test (#15), and made the slides with Cynthia (#19).
 
-**Cynthia Salazar Benavides:** trained the models (#10), tested them in the simulator and tuned them until the car drives a full lap (#12), recorded a new training set with recovery clips and the script that cleans it (#11), found the simulator crash and the build that works, and wrote the results and this section of the README.
+**Cynthia Salazar Benavides:** trained the models (#10), tested them in the simulator and tuned them until the car drives a full lap (#12), recorded a new training set with recovery clips and the script that cleans it (#11), found the simulator crash and the build that works, wrote the results and this section of the README, and made the slides with Leo (#19).
 
