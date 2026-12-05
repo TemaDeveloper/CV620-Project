@@ -128,6 +128,8 @@ Validation loss stays below training loss the whole time. That's expected here: 
 
 **In the simulator.** v3 drives a full lap of track 1 and keeps going into the second one. It gets through the bridge entrance, the bridge and the dirt exit after it both times without leaving the road.
 
+[Watch v3 drive a full lap](https://drive.google.com/file/d/1fyTvGP7UB8y9c3NRfdgXgeQhRWEnRzkH/view?usp=sharing) (no sound). We recorded it with the simulator at 640 x 480, Fastest. On a higher quality setting the shadows threw it off at the sharp right turn after the dirt exit.
+
 **How we got there.**
 
 | Model | Data | Cap per bin | Epochs | Best val loss | In the simulator |

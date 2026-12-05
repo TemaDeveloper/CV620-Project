@@ -1,6 +1,6 @@
 # Status
 
-Last updated 2026-12-03 by Artemii. Each task left is a GitHub issue in the
+Last updated 2026-12-04 by Leo. Each task left is a GitHub issue in the
 milestone "Final submission (Dec 7)". The issue has the details, the target
 date and what "done" means. Labels show whose task it is. Close the issue in
 the PR that finishes it (`Closes #N`).
@@ -33,22 +33,21 @@ the PR that finishes it (`Closes #N`).
 - [x] #16 PEP 8 check: `flake8` passes on all our code with the default
       79-character limit, `pytest -q` still passes, README says how to
       run it (Artemii)
+- [x] Recorded v3 driving a full lap, linked in the README (Leo, #14)
 - [x] Made the code simpler to read (no type hints, plain comments) with
       the same results: same tests, same outputs, same training (Leo)
+- [x] Fixed `widen()` in `selfdriving/cleaning.py` so recordings shorter
+      than the margin don't crash (Leo)
 
-## Who's doing what
+## Still open
 
-| Target | Artemii | Leo | Cynthia |
-|---|---|---|---|
-| Wed Dec 2 | #5 add Cynthia to the repo, #6 Dense(1164) decision (all of us decide) | #8 real simulator test | #7 ask Ellie for the presentation date and rubric weights |
-| Thu Dec 3 | #9 record track 1 | | #10 train v1 |
-| Fri Dec 4 | #16 PEP 8 check | #15 simulator server test | #11 recovery clips |
-| Sat Dec 5 | | #13 commit model and figures, #14 screen recording | #12 fix until a full lap |
-| Sun Dec 6 | #20 final check and submit | | #17 README results, #18 who did what and challenges, #19 slides (each of us does our own part) |
-
-Order that matters: #9 and #6 before #10. #10 before #12. #12 lists the bad
-spots, then #11 records clips for them. #12 before #13 and #14. #13 before
-#17. Everything before #20.
+- #6 Dense(1164): Leo and Cynthia voted to keep our model. Waiting on
+  Artemii, then close it.
+- #7 presentation date and rubric weights (Cynthia)
+- #18 who did what: waiting on Artemii's part, then drop the "Draft" note
+  in the README
+- #19 slides: the team deck is done. We still need one run-through together.
+- #20 submit on Blackboard (Artemii), after everything else
 
 On Dec 4 Leo and Cynthia swapped: Cynthia took #10 and #12 so she has model work, Leo took #15.
 Later on Dec 4 Artemii agreed that Cynthia records the #11 recovery clips.
@@ -57,6 +56,5 @@ Cynthia's PR #29 also commits the final model and figures (#13), so the README i
 
 ## Teamwork
 
-All 7 commits on `main` are Artemii's and have the same timestamp. The rubric
-grades each person's commits, so Leo and Cynthia need their own commits through
-PRs. Don't squash or rewrite each other's commits.
+The rubric grades each person's commits. All three of us now have our own
+commits on `main` through PRs. Don't squash or rewrite each other's commits.
