@@ -5,7 +5,9 @@ the simulator is preprocessed exactly like the images it was trained on.
 """
 
 # --- Simulator CSV layout (driving_log.csv has no header row) ---------------
-CSV_COLUMNS = ["center", "left", "right", "steering", "throttle", "brake", "speed"]
+CSV_COLUMNS = [
+    "center", "left", "right", "steering", "throttle", "brake", "speed",
+]
 
 # --- Preprocessing (assignment section 5, Figure 6) ------------------------
 # Raw simulator frames are 160 x 320. Rows 60..135 keep the road and drop the

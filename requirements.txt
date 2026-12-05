@@ -29,5 +29,6 @@ jinja2==3.0.1
 markupsafe==2.0.1
 werkzeug==2.0.1
 
-# Tests
+# Tests and the PEP 8 check
 pytest==6.2.5
+flake8==7.1.1

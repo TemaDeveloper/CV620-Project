@@ -1,4 +1,4 @@
-"""Generate a small fake recording for testing the pipeline without the simulator.
+"""Generate a small fake recording to test the pipeline without the simulator.
 
 Draws a simple road (grey trapezoid with yellow edges) whose curve matches the
 steering label, saved in the simulator's exact format (160 x 320 JPEGs in IMG/
@@ -50,8 +50,12 @@ def main() -> None:
         writer = csv.writer(f)
         for i in range(args.frames):
             # Like real driving: mostly straight, some turns.
-            steering = 0.0 if rng.random() < 0.5 else float(np.clip(rng.normal(0, 0.3), -1, 1))
-            names = [f"{cam}_{i:05d}.jpg" for cam in ("center", "left", "right")]
+            if rng.random() < 0.5:
+                steering = 0.0
+            else:
+                steering = float(np.clip(rng.normal(0, 0.3), -1, 1))
+            cams = ("center", "left", "right")
+            names = [f"{cam}_{i:05d}.jpg" for cam in cams]
             cv2.imwrite(str(out / "IMG" / names[0]), draw_frame(steering, rng))
             win_paths = [f"C:\\Users\\student\\sim\\IMG\\{n}" for n in names]
             writer.writerow([*win_paths, f"{steering:.6f}", 0.5, 0, 9.0])

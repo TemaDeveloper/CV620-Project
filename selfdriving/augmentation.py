@@ -21,7 +21,9 @@ def _affine(image: np.ndarray, matrix: np.ndarray) -> np.ndarray:
     return cv2.warpAffine(image, matrix, (w, h), borderMode=cv2.BORDER_REFLECT)
 
 
-def pan(image: np.ndarray, rng: np.random.Generator, max_shift: float = 0.1) -> np.ndarray:
+def pan(
+    image: np.ndarray, rng: np.random.Generator, max_shift: float = 0.1
+) -> np.ndarray:
     """Shift the image by up to ``max_shift`` of its width/height."""
     h, w = image.shape[:2]
     tx = rng.uniform(-max_shift, max_shift) * w
@@ -29,14 +31,18 @@ def pan(image: np.ndarray, rng: np.random.Generator, max_shift: float = 0.1) -> 
     return _affine(image, np.float32([[1, 0, tx], [0, 1, ty]]))
 
 
-def zoom(image: np.ndarray, rng: np.random.Generator, max_zoom: float = 1.3) -> np.ndarray:
+def zoom(
+    image: np.ndarray, rng: np.random.Generator, max_zoom: float = 1.3
+) -> np.ndarray:
     """Zoom into the image centre by a factor between 1 and ``max_zoom``."""
     h, w = image.shape[:2]
     scale = rng.uniform(1.0, max_zoom)
     return _affine(image, cv2.getRotationMatrix2D((w / 2, h / 2), 0, scale))
 
 
-def rotate(image: np.ndarray, rng: np.random.Generator, max_degrees: float = 5.0) -> np.ndarray:
+def rotate(
+    image: np.ndarray, rng: np.random.Generator, max_degrees: float = 5.0
+) -> np.ndarray:
     """Rotate by a small angle; small enough that the label stays valid."""
     h, w = image.shape[:2]
     angle = rng.uniform(-max_degrees, max_degrees)
@@ -44,7 +50,10 @@ def rotate(image: np.ndarray, rng: np.random.Generator, max_degrees: float = 5.0
 
 
 def adjust_brightness(
-    image: np.ndarray, rng: np.random.Generator, low: float = 0.4, high: float = 1.2
+    image: np.ndarray,
+    rng: np.random.Generator,
+    low: float = 0.4,
+    high: float = 1.2,
 ) -> np.ndarray:
     """Scale brightness (HSV value channel) to simulate shade and sunlight."""
     hsv = cv2.cvtColor(image, cv2.COLOR_RGB2HSV).astype(np.float32)

@@ -50,5 +50,8 @@ def build_nvidia_model(
         ],
         name="nvidia_steering",
     )
-    model.compile(optimizer=keras.optimizers.Adam(learning_rate=learning_rate), loss="mse")
+    model.compile(
+        optimizer=keras.optimizers.Adam(learning_rate=learning_rate),
+        loss="mse",
+    )
     return model
