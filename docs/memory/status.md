@@ -26,6 +26,7 @@ the PR that finishes it (`Closes #N`).
       (val_loss 0.1103) (Cynthia, #12)
 - [x] README results and who did what drafted with v3 (Cynthia, #17, #18;
       Artemii's part in #18 still from his commits)
+- [x] Added a test for the simulator server, `tests/test_simulator.py` (Leo, #15)
 
 ## Who's doing what
 
@@ -44,6 +45,7 @@ spots, then #11 records clips for them. #12 before #13 and #14. #13 before
 On Dec 4 Leo and Cynthia swapped: Cynthia took #10 and #12 so she has model work, Leo took #15.
 Later on Dec 4 Artemii agreed that Cynthia records the #11 recovery clips.
 In #19, Cynthia presents training and results, and Leo presents setup, tests and the demo.
+Cynthia's PR #29 also commits the final model and figures (#13), so the README images work.
 
 ## Teamwork
 

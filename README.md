@@ -137,8 +137,6 @@ Newer Socket.IO versions connect but the car doesn't move. We pinned `python-soc
 
 A model saved in TensorFlow 2.22 won't load in 2.3, and the given `TestSimulation.py` crashes on NumPy 2. So the final model gets trained in the main setup.
 
-We wanted our preprocessing to match the given `TestSimulation.py` exactly, so we use the same steps and the same resize, and there's a test that checks it.
-
 `imgaug` doesn't work with NumPy 2, so we wrote the augmentations ourselves with OpenCV and NumPy.
 
 The Term 1 simulator (Version 2) crashed about 5 seconds after Play on one of our Windows computers, every time. The Windows event log showed an access violation (`0xc0000005`). The older Version 1 build from the same Udacity page runs fine there and works with our `TestSimulation.py`.
