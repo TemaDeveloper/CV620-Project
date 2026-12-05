@@ -65,6 +65,20 @@ Leo and Cynthia voted to keep the model. The Nvidia paper (section 4) says the
 network has 3 fully connected layers, which are the 100, 50 and 10 in Figure 7,
 so the 1164 box is the Flatten output. Waiting on Artemii's vote in #6.
 
+## 2026-12-04, Artemii: clean recordings before training (#9)
+
+We train on cleaned copies of the recordings (`scripts/clean_recording.py`).
+It drops frames where the ground in front of the car is sand instead of
+asphalt, 20 frames either side of those stretches, and frames under 1 mph.
+The raw recordings stay as they are.
+**Why:** Artemii's three recordings went onto the dirt in 11 %, 34 % and
+49 % of frames. The model copies the data, so those frames teach it to
+leave the road. Cleaning kept 6,254 of 9,073 frames (2,952 after
+balancing). We checked the detector by eye on frames from the recordings.
+Left turns still outnumber right turns about 2 to 1 in the kept data; the
+random flip in augmentation evens that out. About 230 kept frames are at
+full lock (+-1.0); if the car oversteers, try dropping those.
+
 ## 2026-12-03, Artemii: PEP 8 check with flake8 (#16)
 
 We check style with `flake8` (settings in `.flake8`), pinned to 7.1.1 in

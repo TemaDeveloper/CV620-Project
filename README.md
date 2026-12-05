@@ -11,6 +11,7 @@ Team: Artemii Fridriksen, Leo Atienza, Cynthia Salazar Benavides
 - `selfdriving/` has the actual pipeline, one file per step (data, augmentation, preprocessing, batching, model, plots). All the settings are in `config.py`
 - `tests/` has a quick test for each step
 - `scripts/make_synthetic_data.py` makes fake data so you can test the code without the simulator
+- `scripts/clean_recording.py` removes the frames where the car was off the road or stopped (the detection is in `selfdriving/cleaning.py`)
 - `course/` has the files we were given for the project, unchanged
 - `docs/memory/` and `AGENTS.md` are our team notes
 - `data/` is where recordings go (not committed, too big)
@@ -50,7 +51,17 @@ Get the Term 1 simulator from https://github.com/udacity/self-driving-car-sim an
 
 Set it to 640 x 480, Fastest, Windowed and click Play. Pick the left track and Training Mode. Click Record, choose an empty folder like `data/track1_forward`, and click Record again to start. Drive about 5 laps in the middle of the road. Steering with the mouse gives smoother angles than the keys. Then record about 5 laps the other way into a new folder like `data/track1_reverse`.
 
-Each folder gets a `driving_log.csv` and an `IMG/` folder. We only use the center camera and the steering angle. Recordings from different computers work together. Put each one in its own folder under `data/`.
+Each folder gets a `driving_log.csv` and an `IMG/` folder. We only use the center camera and the steering angle. Recordings from different computers work together. Put each one in its own folder under `data/`. If you record into a folder that already has a recording, the simulator adds to it instead of starting over.
+
+### Cleaning a recording
+
+The model copies everything in the data, including the moments you drove onto the dirt. Before training, make a cleaned copy:
+
+```bash
+python scripts/clean_recording.py data/track1_forward data/track1_reverse --out data/clean
+```
+
+It drops frames where the ground just in front of the car is sand-coloured instead of grey asphalt, 20 frames (about 1.5 seconds) before and after each of those stretches, and frames where the car is going under 1 mph. The original folders aren't changed. Each cleaned folder has a `cleaning.txt` that says what was removed. Then train on the folders in `data/clean/`.
 
 ## Training
 
