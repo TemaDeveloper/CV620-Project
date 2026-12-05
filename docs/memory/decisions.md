@@ -4,6 +4,31 @@ Newest first. Each entry has the date, who, what we decided, and why. Don't
 edit old entries. If a decision changes, add a new one that says which entry it
 replaces.
 
+## 2026-12-04, Cynthia: v3 drives full laps (#12)
+
+v3 (my re-recorded data from the entry below, cap 400, 15 epochs) best
+epoch 14, val_loss 0.1103. Tested `outputs/v3/best_model.h5` in the v1
+simulator at about 9 mph: it drove a full lap of track 1 and kept going into
+lap 2, through the bridge entrance, the bridge and the dirt exit both times
+without leaving the road. Screenshot: presentation/v3_bridge_lap2.jpg.
+**Why this worked when v1 and v2 didn't:** the recovery clips at the bridge
+and the dirt exit give the model frames of the car at the edge with a
+steer-back label. v1 and v2 never saw the car near the edge.
+
+## 2026-12-04, Cynthia: re-recorded the training set and cleaned it for v3 (#11, #12)
+
+I recorded a new set in the v1 simulator: forward laps (5716 frames), reverse
+laps (2446) and 21 recovery clips (1340), in `data/cynthia/`.
+`scripts/clean_cynthia.py` writes a cleaned copy to `data/cynthia_clean/` and
+leaves the raw folders as they are. It drops a forward stretch where I drove
+onto the grass and stopped, frames under 1 mph, two recovery clips that barely
+steer back, and the frames at the start of each recovery clip before I steer.
+Result: 9059 frames, 3467 after balancing (cap 400), 822 of them recovery.
+v3 trains on this with the v2 settings (cap 400, 15 epochs).
+**Why:** v1 and v2 had no recovery data and got stuck at the bridge
+entrance. The brief allows only the centre camera, so the usual left/right
+camera correction is not an option; recovery has to be recorded.
+
 ## 2026-12-04, Cynthia: v2 still fails at the bridge entrance, so it needs recovery clips (#12, #11)
 
 v2 (cap 400, 15 epochs) best epoch 14, val_loss 0.1247. Two laps in the
