@@ -4,6 +4,67 @@ Newest first. Each entry has the date, who, what we decided, and why. Don't
 edit old entries. If a decision changes, add a new one that says which entry it
 replaces.
 
+## 2026-12-04, Cynthia: v3 drives full laps (#12)
+
+v3 (my re-recorded data from the entry below, cap 400, 15 epochs) best
+epoch 14, val_loss 0.1103. Tested `outputs/v3/best_model.h5` in the v1
+simulator at about 9 mph: it drove a full lap of track 1 and kept going into
+lap 2, through the bridge entrance, the bridge and the dirt exit both times
+without leaving the road. Screenshot: presentation/v3_bridge_lap2.jpg.
+**Why this worked when v1 and v2 didn't:** the recovery clips at the bridge
+and the dirt exit give the model frames of the car at the edge with a
+steer-back label. v1 and v2 never saw the car near the edge.
+
+## 2026-12-04, Cynthia: re-recorded the training set and cleaned it for v3 (#11, #12)
+
+I recorded a new set in the v1 simulator: forward laps (5716 frames), reverse
+laps (2446) and 21 recovery clips (1340), in `data/cynthia/`.
+`scripts/clean_cynthia.py` writes a cleaned copy to `data/cynthia_clean/` and
+leaves the raw folders as they are. It drops a forward stretch where I drove
+onto the grass and stopped, frames under 1 mph, two recovery clips that barely
+steer back, and the frames at the start of each recovery clip before I steer.
+Result: 9059 frames, 3467 after balancing (cap 400), 822 of them recovery.
+v3 trains on this with the v2 settings (cap 400, 15 epochs).
+**Why:** v1 and v2 had no recovery data and got stuck at the bridge
+entrance. The brief allows only the centre camera, so the usual left/right
+camera correction is not an option; recovery has to be recorded.
+
+## 2026-12-04, Cynthia: v2 still fails at the bridge entrance, so it needs recovery clips (#12, #11)
+
+v2 (cap 400, 15 epochs) best epoch 14, val_loss 0.1247. Two laps in the
+simulator: in the first it got past the bridge entrance, in the second it hit
+the right side of the bridge entrance and got stuck at 0 mph, steering +0.19
+(right, away from the bridge). So the bridge entrance is borderline, not fixed.
+**Bad spot for #11:** the approach to the bridge, right edge. Record from the
+right curb steering back to the middle and onto the bridge.
+**Why:** cutting straight frames helped some, but the model still has never
+seen the car near an edge. That only comes from recovery data.
+
+## 2026-12-04, Cynthia: v1 leaves the road at the bridge, v2 cuts the straight frames (#10, #12)
+
+v1 is the default run: 10 epochs, cap of 1000 frames per steering bin, all
+three clean folders from #9. Best epoch 9, val_loss 0.1113. Validation loss
+stays under training loss the whole run, so it isn't overfitting (augmentation
+only runs on the training images, which makes them harder). Both losses were
+still going down at epoch 10.
+
+In the simulator v1 drove the first curves, then drifted right before the
+bridge and got stuck on the grass at 0 mph. Facing the grass it predicted about
+-0.008, so it has no idea how to steer back.
+
+v2 caps each bin at 400 instead of 1000, so straight frames go from about a
+third of the data (1000 of 2952) to about a sixth (400 of 2352), and trains 15
+epochs instead of 10.
+**Why:** the model leans to going straight and there's no recovery data yet
+(#11). Fewer zero-angle frames is the fix that doesn't need new data. More
+epochs because the loss hadn't flattened.
+
+## 2026-12-04, Cynthia: keep Flatten (1152), no Dense(1164) (#6)
+
+Leo and Cynthia voted to keep the model. The Nvidia paper (section 4) says the
+network has 3 fully connected layers, which are the 100, 50 and 10 in Figure 7,
+so the 1164 box is the Flatten output. Waiting on Artemii's vote in #6.
+
 ## 2026-12-03, Artemii: PEP 8 check with flake8 (#16)
 
 We check style with `flake8` (settings in `.flake8`), pinned to 7.1.1 in

@@ -50,3 +50,14 @@ starts with `from __future__ import annotations`. Anywhere it actually runs,
 like a type alias at module level, it crashes. The Mac setup (Python 3.11)
 doesn't catch this.
 **Fix:** use `typing.Union[X, Y]` / `typing.Optional[X]` outside annotations.
+
+## The Term 1 simulator crashes right after Play
+
+On a Windows Insider build (10.0.26300) `beta_simulator.exe` (Term 1, Version
+2) closes about 5 seconds after Play, every time, with no error on screen. The
+Windows event log shows `APPCRASH`, exception `0xc0000005` at offset
+`0x0000000000e40ee3`. `-force-d3d9` didn't help.
+**Fix:** use the Version 1 Windows 64-bit build from the same Udacity repo
+(`simulator-windows-64.zip`, Nov 2016). It runs, and Autonomous mode works with
+our `TestSimulation.py`.
+
