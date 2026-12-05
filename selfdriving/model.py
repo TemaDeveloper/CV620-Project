@@ -25,7 +25,9 @@ from . import config
 def build_nvidia_model(learning_rate=config.LEARNING_RATE, dropout=0.0):
     """Build and compile the model. It predicts one steering angle.
 
-    ELU works with negative values, and steering can be negative. If dropout
+    ELU gives a small negative output instead of 0 for negative inputs, so
+    neurons keep learning. The last Dense(1) has no activation, which is what
+    lets it predict negative angles (left turns). If dropout
     is more than 0, a dropout layer goes before the dense layers. That helps
     when the validation loss goes up while the training loss keeps going down.
     """
