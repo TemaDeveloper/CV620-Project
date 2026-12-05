@@ -16,8 +16,6 @@ Rules (row numbers are 0-based lines of each raw driving_log.csv):
     python scripts/clean_cynthia.py
 """
 
-from __future__ import annotations
-
 import csv
 import datetime
 import re

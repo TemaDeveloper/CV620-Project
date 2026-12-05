@@ -3,8 +3,6 @@
 Run with:  python -m pytest -q
 """
 
-from __future__ import annotations
-
 import subprocess
 import sys
 from pathlib import Path
@@ -22,7 +20,7 @@ ASPHALT_BGR = (110, 110, 110)  # grey
 SAND_BGR = (90, 170, 210)      # yellow-brown, like the dirt on track 1
 
 
-def frame(ground_bgr) -> np.ndarray:
+def frame(ground_bgr):
     """A 160 x 320 frame: sky on top, the given ground colour below."""
     image = np.zeros((160, 320, 3), np.uint8)
     image[:70] = (235, 206, 135)
@@ -42,6 +40,14 @@ def test_margin_drops_frames_around_off_road_stretch():
     keep = cleaning.keep_mask(offroad, np.full(100, 15.0), margin=10)
     assert keep[:40].all() and keep[65:].all()
     assert not keep[40:65].any()
+
+
+def test_margin_works_on_short_recordings():
+    # A recording shorter than the margin window used to crash.
+    offroad = np.zeros(10, dtype=bool)
+    offroad[5] = True
+    keep = cleaning.keep_mask(offroad, np.full(10, 15.0), margin=20)
+    assert not keep.any()
 
 
 def test_stopped_frames_are_dropped():

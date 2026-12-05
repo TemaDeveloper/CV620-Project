@@ -15,8 +15,6 @@ Train on the cleaned folders the usual way:
 See selfdriving/cleaning.py for how off-road frames are detected.
 """
 
-from __future__ import annotations
-
 import argparse
 import shutil
 import sys
@@ -32,11 +30,11 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 from selfdriving import cleaning, config  # noqa: E402
 
 
-def image_name(recorded_path: str) -> str:
+def image_name(recorded_path):
     return recorded_path.strip().replace("\\", "/").split("/")[-1]
 
 
-def clean_folder(src: Path, out_root: Path, margin: int) -> str:
+def clean_folder(src, out_root, margin):
     log = pd.read_csv(src / "driving_log.csv", header=None,
                       names=config.CSV_COLUMNS)
     names = [image_name(p) for p in log["center"]]
@@ -73,7 +71,7 @@ def clean_folder(src: Path, out_root: Path, margin: int) -> str:
     return f"{src.name}: {summary}"
 
 
-def main() -> None:
+def main():
     p = argparse.ArgumentParser(
         description=__doc__,
         formatter_class=argparse.RawDescriptionHelpFormatter)
