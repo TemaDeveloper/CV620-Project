@@ -34,7 +34,8 @@ def read(name):
 
 
 def stamp(row):
-    g = list(map(int, re.search(r"center_(\d+)_(\d+)_(\d+)_(\d+)_(\d+)_(\d+)_(\d+)", row[0]).groups()))
+    pattern = r"center_(\d+)_(\d+)_(\d+)_(\d+)_(\d+)_(\d+)_(\d+)"
+    g = list(map(int, re.search(pattern, row[0]).groups()))
     return datetime.datetime(*g[:6], g[6] * 1000)
 
 
@@ -53,7 +54,8 @@ def lap_rows(name, drop_ranges):
 def recovery_rows():
     rows = read("recovery")
     ts = [stamp(r) for r in rows]
-    starts = [0] + [i for i in range(1, len(rows)) if (ts[i] - ts[i - 1]).total_seconds() > 1]
+    starts = [0] + [i for i in range(1, len(rows))
+                    if (ts[i] - ts[i - 1]).total_seconds() > 1]
     clips = [(a, b - 1) for a, b in zip(starts, starts[1:] + [len(rows)])]
     keep = []
     for a, b in clips:
@@ -61,9 +63,10 @@ def recovery_rows():
             continue
         if a == 1281:
             a, b = 1309, 1329
-        first = next((i for i in range(a, b + 1) if float(rows[i][3]) != 0), None)
+        first = next((i for i in range(a, b + 1)
+                      if float(rows[i][3]) != 0), None)
         if first is not None:
-            keep.extend(rows[first : b + 1])
+            keep.extend(rows[first:b + 1])
     return rows, keep
 
 
@@ -73,7 +76,8 @@ def write(name, rows):
         shutil.rmtree(dest)
     (dest / "IMG").mkdir(parents=True)
     for r in rows:
-        src = RAW / name / "IMG" / r[0].strip().replace("\\", "/").split("/")[-1]
+        image = r[0].strip().replace("\\", "/").split("/")[-1]
+        src = RAW / name / "IMG" / image
         shutil.copy2(src, dest / "IMG" / src.name)
     with open(dest / "driving_log.csv", "w", newline="") as f:
         csv.writer(f).writerows(rows)
@@ -87,6 +91,8 @@ if __name__ == "__main__":
     kept = {r[0] for r in fwd}
     assert fwd_raw[1460][0] not in kept and fwd_raw[1000][0] in kept
     assert rec_raw[190][0] not in {r[0] for r in rec}
-    for name, raw, rows in [("forward", fwd_raw, fwd), ("reverse", rev_raw, rev), ("recovery", rec_raw, rec)]:
+    parts = [("forward", fwd_raw, fwd), ("reverse", rev_raw, rev),
+             ("recovery", rec_raw, rec)]
+    for name, raw, rows in parts:
         write(name, rows)
         print(f"{name}: {len(raw)} -> {len(rows)} frames")
