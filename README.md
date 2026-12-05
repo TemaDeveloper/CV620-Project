@@ -41,7 +41,7 @@ pip install -r requirements-macos.txt
 
 To check that everything works, run `python -m pytest -q`. It takes about 15 seconds and doesn't need the simulator.
 
-To check the code style, run `flake8` from the repo root. It checks our code against PEP 8 (79-character lines) and prints nothing when everything passes. The settings are in `.flake8`, which skips `course/` because those files are the instructor's.
+To check the code style, run `flake8` from the repo root. It checks our code against PEP 8 (79-character lines) and prints nothing when everything passes. The settings are in `.flake8`, which skips `course/` because those are the files we were given.
 
 Don't upgrade `python-socketio` or `python-engineio`. With newer versions, the simulator connects but the car doesn't move.
 
@@ -127,6 +127,8 @@ python train.py --data data/cynthia_clean/forward data/cynthia_clean/reverse dat
 Validation loss stays below training loss the whole time. That's expected here: augmentation only changes the training images, so they're harder to predict than the plain validation images. The two lines go down together and don't split apart, so the model isn't overfitting.
 
 **In the simulator.** v3 drives a full lap of track 1 and keeps going into the second one. It gets through the bridge entrance, the bridge and the dirt exit after it both times without leaving the road.
+
+[Watch v3 drive a full lap](https://drive.google.com/file/d/1fyTvGP7UB8y9c3NRfdgXgeQhRWEnRzkH/view?usp=sharing) (no sound). We recorded it with the simulator at 640 x 480, Fastest. On a higher quality setting the shadows threw it off at the sharp right turn after the dirt exit.
 
 **How we got there.**
 

@@ -1,17 +1,15 @@
-"""Image preprocessing shared by training and the simulator (section 5).
+"""Image preprocessing for training and the simulator (project PDF section 5).
 
-Steps, in order:
-1. Crop the road area (rows 60..135, Figure 6).
-2. Convert RGB -> YUV, the colour space used by the Nvidia model.
-3. Gaussian blur (3x3) to smooth out noise.
-4. Resize to 200 x 66, the Nvidia model's input size.
-5. Normalise pixel values to [0, 1].
+The steps, in order:
+1. Crop to the road (rows 60 to 135, Figure 6).
+2. Change RGB to YUV, the colour format the Nvidia model uses.
+3. Blur with a 3 x 3 Gaussian to cut down noise.
+4. Resize to 200 x 66, the size the model takes in.
+5. Divide by 255 so the pixels are between 0 and 1.
 
-Both ``train.py`` and ``TestSimulation.py`` call ``preprocess`` so the model
-always sees identically prepared images.
+train.py and TestSimulation.py both use preprocess, so the model sees the
+same kind of image in training and in the simulator.
 """
-
-from __future__ import annotations
 
 import cv2
 import numpy as np
@@ -19,24 +17,24 @@ import numpy as np
 from . import config
 
 
-def load_image(path: str) -> np.ndarray:
-    """Read an image from disk as RGB (the simulator streams RGB frames)."""
+def load_image(path):
+    """Read an image file as RGB, the same format the simulator sends."""
     image = cv2.imread(path)
     if image is None:
         raise FileNotFoundError(f"Could not read image: {path}")
     return cv2.cvtColor(image, cv2.COLOR_BGR2RGB)
 
 
-def crop_road(image: np.ndarray) -> np.ndarray:
-    """Keep only the road: drop the sky above and the car bonnet below."""
+def crop_road(image):
+    """Keep the road, cut the sky and the hood of the car."""
     return image[config.CROP_TOP:config.CROP_BOTTOM, :, :]
 
 
-def preprocess(image: np.ndarray) -> np.ndarray:
-    """Turn a raw RGB frame (160x320x3) into a 66x200x3 float32 array."""
+def preprocess(image):
+    """Turn a 160 x 320 x 3 RGB image into a 66 x 200 x 3 float32 array."""
     image = crop_road(image)
     image = cv2.cvtColor(image, cv2.COLOR_RGB2YUV)
     image = cv2.GaussianBlur(image, config.GAUSSIAN_KERNEL, 0)
-    # Default (bilinear) interpolation, as in the given TestSimulation.py.
+    # Same resize as the given TestSimulation.py (the default setting).
     image = cv2.resize(image, (config.IMAGE_WIDTH, config.IMAGE_HEIGHT))
     return image.astype(np.float32) / 255.0

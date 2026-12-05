@@ -14,11 +14,8 @@ dirt. This module finds them so they can be dropped:
 The thresholds were checked by eye on frames from our own recordings.
 """
 
-from __future__ import annotations
-
 import cv2
 import numpy as np
-import pandas as pd
 
 # Patch of the 160 x 320 frame just in front of the bonnet (rows, columns).
 PATCH_ROWS = slice(105, 130)
@@ -34,7 +31,7 @@ MARGIN_FRAMES = 20
 MIN_SPEED = 1.0  # mph
 
 
-def sand_share(image_bgr: np.ndarray) -> float:
+def sand_share(image_bgr):
     """Share (0..1) of the ground patch ahead of the car that is sand."""
     patch = image_bgr[PATCH_ROWS, PATCH_COLS]
     hsv = cv2.cvtColor(patch, cv2.COLOR_BGR2HSV)
@@ -44,32 +41,26 @@ def sand_share(image_bgr: np.ndarray) -> float:
     return float(sand.mean())
 
 
-def is_offroad(image_bgr: np.ndarray) -> bool:
+def is_offroad(image_bgr):
     return sand_share(image_bgr) > OFFROAD_SHARE
 
 
-def widen(mask: np.ndarray, margin: int) -> np.ndarray:
+def widen(mask, margin):
     """Also mark ``margin`` frames before and after every marked frame."""
-    if margin <= 0 or not mask.any():
-        return mask.copy()
-    kernel = np.ones(2 * margin + 1, dtype=int)
-    return np.convolve(mask.astype(int), kernel, mode="same") > 0
+    wide = mask.copy()
+    for i in np.flatnonzero(mask):
+        wide[max(0, i - margin):i + margin + 1] = True
+    return wide
 
 
-def keep_mask(
-    offroad: np.ndarray,
-    speed: np.ndarray,
-    margin: int = MARGIN_FRAMES,
-    min_speed: float = MIN_SPEED,
-) -> np.ndarray:
+def keep_mask(offroad, speed, margin=MARGIN_FRAMES, min_speed=MIN_SPEED):
     """True for frames worth training on: on the road, away from the dirt,
     and moving."""
     return ~widen(np.asarray(offroad, dtype=bool), margin) & (
         np.asarray(speed, dtype=float) >= min_speed)
 
 
-def summarize(log: pd.DataFrame, offroad: np.ndarray,
-              keep: np.ndarray) -> str:
+def summarize(log, offroad, keep):
     """One line describing what cleaning kept."""
     steering = log["steering"].astype(float)[keep]
     return (f"{len(log)} frames, off the road {offroad.mean():.0%}, "

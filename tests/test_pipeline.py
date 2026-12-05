@@ -1,49 +1,47 @@
-"""Fast checks for the data pipeline and model shape (no simulator needed).
+"""Quick checks for the data code and the model shape (no simulator needed).
 
 Run with:  python -m pytest -q
 """
 
-from __future__ import annotations
-
+import os
 import subprocess
 import sys
-from pathlib import Path
 
 import numpy as np
 import pandas as pd
 import pytest
 
-# The repo root is on sys.path thanks to the root-level conftest.py.
+# conftest.py in the repo root lets us import selfdriving here.
 from selfdriving import config
 from selfdriving.augmentation import flip, random_augment
 from selfdriving.batching import batch_generator
 from selfdriving.data import balance_data, load_datasets
 from selfdriving.preprocessing import preprocess
 
-ROOT = Path(__file__).resolve().parents[1]
+ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 
 
-def random_frame(seed: int) -> np.ndarray:
-    """A random 160x320 RGB frame, the size the simulator sends."""
+def random_frame(seed):
+    """A random 160 x 320 RGB frame, the size the simulator sends."""
     rng = np.random.default_rng(seed)
     return rng.integers(0, 256, (160, 320, 3), dtype=np.uint8)
 
 
 @pytest.fixture(scope="module")
-def dataset(tmp_path_factory) -> Path:
-    out = tmp_path_factory.mktemp("sim") / "rec"
+def dataset(tmp_path_factory):
+    out = str(tmp_path_factory.mktemp("sim") / "rec")
+    script = os.path.join(ROOT, "scripts", "make_synthetic_data.py")
     subprocess.run(
-        [sys.executable, str(ROOT / "scripts" / "make_synthetic_data.py"),
-         "--out", str(out), "--frames", "120"],
+        [sys.executable, script, "--out", out, "--frames", "120"],
         check=True,
     )
     return out
 
 
 def test_load_resolves_windows_paths(dataset):
-    df = load_datasets([str(dataset)])
+    df = load_datasets([dataset])
     assert len(df) == 120
-    assert all(Path(p).exists() for p in df["center"])
+    assert all(os.path.exists(p) for p in df["center"])
     assert df["steering"].between(-1, 1).all()
 
 
@@ -54,7 +52,7 @@ def test_balance_caps_every_bin():
     counts, _ = np.histogram(balanced["steering"], bins=config.HIST_BINS,
                              range=(-1, 1))
     assert counts.max() <= 50
-    # Frames outside the over-full centre bin (real turns) are all kept.
+    # Frames outside the full middle bin (real turns) all stay.
     centre_bin = 1 / config.HIST_BINS
     turning = df["steering"].abs() > centre_bin
     kept_turning = balanced["steering"].abs() > centre_bin
@@ -69,12 +67,12 @@ def test_preprocess_shape_and_range():
 
 
 def test_preprocess_matches_instructor_script():
-    """Our preprocess must give the same image as preProcessing() in the
+    """Our preprocess has to give the same image as preProcessing() in the
     given TestSimulation.py, or the model drives on different input."""
     import cv2
 
-    # Copied from the provided TestSimulation.py.
-    def instructor_preprocessing(img):
+    # Copied from the given TestSimulation.py.
+    def given_preprocessing(img):
         img = img[60:135, :, :]
         img = cv2.cvtColor(img, cv2.COLOR_RGB2YUV)
         img = cv2.GaussianBlur(img, (3, 3), 0)
@@ -84,7 +82,7 @@ def test_preprocess_matches_instructor_script():
 
     frame = random_frame(2)
     np.testing.assert_allclose(preprocess(frame),
-                               instructor_preprocessing(frame), atol=1e-6)
+                               given_preprocessing(frame), atol=1e-6)
 
 
 def test_flip_reverses_steering():
@@ -97,22 +95,23 @@ def test_flip_reverses_steering():
 def test_augment_only_changes_some_images():
     rng = np.random.default_rng(1)
     frame = np.full((160, 320, 3), 128, np.uint8)
-    frame[:, :160] = 30  # asymmetric so a flip is detectable
-    untouched = sum(
-        np.array_equal(random_augment(frame, 0.1, rng)[0], frame)
-        for _ in range(200)
-    )
-    # With p=0.5 for 5 transforms, ~1/32 of images are left untouched.
+    frame[:, :160] = 30  # different on each side, so a flip shows up
+    untouched = 0
+    for _ in range(200):
+        image, _ = random_augment(frame, 0.1, rng)
+        if np.array_equal(image, frame):
+            untouched += 1
+    # 5 changes at 50% each, so about 1 in 32 images is left as is.
     assert 0 < untouched < 200
 
 
 def test_batch_generator_shapes(dataset):
-    df = load_datasets([str(dataset)])
+    df = load_datasets([dataset])
     gen = batch_generator(df["center"].to_numpy(),
                           df["steering"].to_numpy(),
                           batch_size=8, training=True, seed=0)
     images, labels = next(gen)
-    assert images.shape == (8, *config.INPUT_SHAPE)
+    assert images.shape == (8,) + config.INPUT_SHAPE
     assert labels.shape == (8,)
 
 

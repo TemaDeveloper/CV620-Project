@@ -4,6 +4,17 @@ Newest first. Each entry has the date, who, what we decided, and why. Don't
 edit old entries. If a decision changes, add a new one that says which entry it
 replaces.
 
+## 2026-12-04, Leo: simpler code, same results
+
+We took out the type hints and `from __future__ import annotations`, used
+`os.path` instead of `pathlib`, and rewrote the comments and docstrings in
+plain words. Nothing the code does changed: same settings, command options,
+file names and model. The tests, the outputs on the fake data and a short
+training run all came out exactly the same as before. Only some help text
+and messages are worded differently.
+**Why:** each of us has to explain the code in the presentation, so it
+should be easy to read.
+
 ## 2026-12-04, Cynthia: v3 drives full laps (#12)
 
 v3 (my re-recorded data from the entry below, cap 400, 15 epochs) best

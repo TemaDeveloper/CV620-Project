@@ -1,5 +1,5 @@
-"""Root-level pytest config.
+"""pytest settings for the whole repo.
 
-Having this file in the repo root makes pytest put the root on ``sys.path``,
-so the tests can ``import selfdriving`` without changing the path themselves.
+Because this file is in the repo root, pytest adds the root to the import
+path, so the tests can import selfdriving on their own.
 """
