@@ -39,7 +39,7 @@ Checked on Blackboard on 2026-12-01 unless it says otherwise.
 |---|---|---|
 | Artemii Fridriksen | TemaDeveloper (owns the repo) | Mac, Apple Silicon |
 | Leo Atienza | Leo-Atienza | Windows 11, RTX 3050 Ti |
-| Cynthia Salazar Benavides | not on the repo yet | not known |
+| Cynthia Salazar Benavides | CynthiaSalazarB | Windows 11, RTX 3050 Ti (trains on CPU, conda env) |
 
 Instructor: Ellie Azizi.
 

@@ -90,6 +90,41 @@ The model is the Nvidia CNN from Figure 7. It has 5 conv layers (24, 36 and 48 f
 
 When driving, `TestSimulation.py` gets each frame on port 4567, predicts the steering angle and sends back a throttle of `1 - speed / max_speed`. So the car speeds up when it's slow and eases off near the top speed.
 
+## Results
+
+The final model is v3. It drives full laps of track 1 at 10 mph.
+
+**Data.** v3 trains on a new recording: laps forward (5,716 frames), laps in reverse (2,446) and 21 recovery clips (1,340), where the car starts at the edge of the road and steers back to the middle. `scripts/clean_cynthia.py` drops one stretch where the car went onto the grass and stopped, frames under 1 mph, two recovery clips that barely steer back, and the frames at the start of each clip before the steering starts. That leaves 9,059 frames.
+
+**Balancing.** 5,854 of the 9,059 frames have a steering angle of 0, because most of the track is straight. After capping each of the 31 bins at 400 frames, 3,467 are left, and the shape looks like Figure 5 in the project PDF. 822 of them are recovery frames.
+
+![Steering angles before balancing](outputs/v3/steering_before_balancing.png)
+![Steering angles after balancing](outputs/v3/steering_after_balancing.png)
+
+The spikes at -1 and +1 come from steering with the keyboard, which always turns all the way. Steering with the mouse gives the smoother angles in between.
+
+**Training.** 80% of the frames train the model and 20% check it. v3 trained for 15 epochs. The best epoch was 14, with a validation loss (MSE) of 0.1103, and that's the model we submit.
+
+```bash
+python train.py --data data/cynthia_clean/forward data/cynthia_clean/reverse data/cynthia_clean/recovery --samples-per-bin 400 --epochs 15 --validation-steps 50 --output-dir outputs/v3 --model-path outputs/v3/model.h5
+```
+
+![Training and validation loss](outputs/v3/training_history.png)
+
+Validation loss stays below training loss the whole time. That's expected here: augmentation only changes the training images, so they're harder to predict than the plain validation images. The two lines go down together and don't split apart, so the model isn't overfitting.
+
+**In the simulator.** v3 drives a full lap of track 1 and keeps going into the second one. It gets through the bridge entrance, the bridge and the dirt exit after it both times without leaving the road.
+
+**How we got there.**
+
+| Model | Data | Cap per bin | Epochs | Best val loss | In the simulator |
+|---|---|---|---|---|---|
+| v1 | team track 1 recordings | 1000 | 10 | 0.1113 (epoch 9) | Drifts right before the bridge and gets stuck on the grass |
+| v2 | same | 400 | 15 | 0.1247 (epoch 14) | Gets past that spot once, then gets stuck at the bridge entrance |
+| v3 | new recording with recovery clips | 400 | 15 | 0.1103 (epoch 14) | Full laps |
+
+Lowering the cap from 1000 to 400 kept more of the turning frames, which got v2 a bit further. What made the difference was the recovery clips. v1 and v2 had never seen the car near the edge of the road, so once it got there they predicted almost no steering. The validation losses can't be compared directly between v2 and v3, because they're measured on different data.
+
 ## Problems we ran into
 
 The CSV saves full image paths from whatever computer recorded it, so it breaks on any other computer. Now we only keep the file name and look for it in the `IMG/` folder next to the CSV.
@@ -103,3 +138,20 @@ Newer Socket.IO versions connect but the car doesn't move. We pinned `python-soc
 A model saved in TensorFlow 2.22 won't load in 2.3, and the given `TestSimulation.py` crashes on NumPy 2. So the final model gets trained in the main setup.
 
 `imgaug` doesn't work with NumPy 2, so we wrote the augmentations ourselves with OpenCV and NumPy.
+
+The Term 1 simulator (Version 2) crashed about 5 seconds after Play on one of our Windows computers, every time. The Windows event log showed an access violation (`0xc0000005`). The older Version 1 build from the same Udacity page runs fine there and works with our `TestSimulation.py`.
+
+Our first model drove well until it drifted off the road, and then it couldn't get back: facing the grass it predicted almost no steering. All our data was the car in the middle of the road, so the model had never seen how to recover. Lowering the cap per bin helped a little. Recording recovery clips (starting at the edge and steering back to the middle) at the bridge and the dirt exit is what got it to drive full laps. The usual shortcut, using the left and right cameras with a corrected steering angle, wasn't an option, because the project only allows the center camera.
+
+Recovery clips need different cleaning than normal laps. A cleaning step that drops the frames around every off-road moment also drops the recovery frames, so the recovery recording only gets the frames before the steering starts trimmed.
+
+## Who did what
+
+> Draft (#18). Artemii hasn't posted his part in #18 yet, so his list comes from his commits.
+
+**Artemii Fridriksen:** built the pipeline: loading the driving logs, balancing, augmentation, preprocessing, the batch generator, the Nvidia model, `train.py` with the plots, and `TestSimulation.py`. Wrote the tests and the fake-data script, recorded and cleaned the track 1 data (#9), the cleaning script (#27) and the PEP 8 cleanup (#25).
+
+**Leo Atienza:** switched the project to the course setup (Python 3.8, TensorFlow 2.3) so our model loads in the given `TestSimulation.py`, and matched our resize to it. Added the team notes and the course files, split the work into issues, rewrote the README, got the simulator running in Autonomous mode (#8), and is writing the simulator server test (#15).
+
+**Cynthia Salazar Benavides:** trained the models (#10), tested them in the simulator and tuned them until the car drives a full lap (#12), recorded a new training set with recovery clips and the script that cleans it (#11), found the simulator crash and the build that works, and wrote the results and this section of the README.
+
