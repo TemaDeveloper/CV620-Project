@@ -4,6 +4,13 @@ Newest first. Each entry has the date, who, what we decided, and why. Don't
 edit old entries. If a decision changes, add a new one that says which entry it
 replaces.
 
+## 2026-12-06, Artemii: no Dense(1164), all three agree (#6)
+
+We keep the model as it is: Flatten (1152), then 100, 50, 10 and 1. Artemii
+voted the same as Leo and Cynthia, so #6 is closed. The code doesn't change.
+**Why:** with a 66 x 200 input the last conv layer gives 64 x 1 x 18 = 1152
+values, so a 1164 layer can't follow Flatten. README section 6 explains it.
+
 ## 2026-12-04, Leo: simpler code, same results
 
 We took out the type hints and `from __future__ import annotations`, used
