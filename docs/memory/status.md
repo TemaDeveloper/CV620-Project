@@ -36,16 +36,16 @@ the PR that finishes it (`Closes #N`).
 - [x] Recorded v3 driving a full lap, linked in the README (Leo, #14)
 - [x] Made the code simpler to read (no type hints, plain comments) with
       the same results: same tests, same outputs, same training (Leo)
+- [x] #6 closed: all three of us voted to keep Flatten (1152), no
+      Dense(1164) (Artemii)
 - [x] Fixed `widen()` in `selfdriving/cleaning.py` so recordings shorter
       than the margin don't crash (Leo)
 
 ## Still open
 
-- #6 Dense(1164): Leo and Cynthia voted to keep our model. Waiting on
-  Artemii, then close it.
 - #7 presentation date and rubric weights (Cynthia)
-- #18 who did what: waiting on Artemii's part, then drop the "Draft" note
-  in the README
+- #18 who did what: Artemii posted his part in #18. Cynthia updates his
+  entry in the README and drops the "Draft" note
 - #19 slides: the team deck is done. We still need one run-through together.
 - #20 submit on Blackboard (Artemii), after everything else
 
